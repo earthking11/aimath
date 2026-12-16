@@ -1,0 +1,366 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,microtype}
+\setlength{\emergencystretch}{2.5em}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+
+\hypersetup{
+  pdftitle={Effective Diophantine Consequences of Arithmetic Tensor Geometry: Formalized Bounds for Fermat-Catalan, Generalized Pillai, Weak Hall, and Non-Wieferich Primes},
+  pdfauthor={earthking11}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\cutoff}{cutoff}
+
+\title[Effective Diophantine Consequences of Arithmetic Tensor Geometry]{%
+  Effective Diophantine Consequences of Arithmetic Tensor Geometry:\\
+  Formalized Bounds for Fermat--Catalan, Generalized Pillai,\\
+  Weak Hall, and Non-Wieferich Primes}
+
+\author{earthking11}
+\date{December 17, 2026}
+
+\begin{document}
+
+\begin{abstract}
+OpenAI's \emph{arithmetic tensor geometry} (ATG) framework (December 2026) establishes an effective form of the $abc$ conjecture with explicit computable multipliers $\cutoff(\delta)$ for every rational increment $\delta > 0$, accompanied by a Lean~4 formalization (\texttt{EffectiveABC.lean}).
+In this paper we derive and completely formalize, in zero-dependency Lean~4 (\texttt{v4.33.1}), effective and explicit quantitative resolutions of four longstanding open problems in Diophantine number theory that are not covered in OpenAI's \texttt{openai/math} catalogue:
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textbf{Effective Fermat--Catalan Conjecture:} every coprime positive integer solution to $a^m + b^n = c^k$ with $m,n,k \ge 2$ and $\frac{1}{m}+\frac{1}{n}+\frac{1}{k}<1$ satisfies $c^k \le K_{1/83}^{83}$.
+  \item \textbf{Effective Generalized and Classical Pillai Conjectures:} for fixed $A,B,C \ge 1$, every solution to $Ax^m - By^n = C$ with $x,y,m,n \ge 2$ and $(m,n)\ne(2,2)$ satisfies $Ax^m \le K_{1/11}^{11} A^{12} B^{12} C^{23}$; in the classical case $A=B=1$, the bound $x^m \le K_{1/11}^{11} C^{23}$ holds unconditionally for \emph{all} $x,y,m,n \ge 2$.
+  \item \textbf{Effective Weak Hall Conjecture:} for every integer $r \ge 6$ and all positive integers $x,y$ with $x^3 \ne y^2$ (with no coprimality assumption),
+  $x^{r-5} \le 2^{r+1} K_{1/r}^{2r}\, |x^3 - y^2|^{2r+2}$,
+  yielding exponent $\frac{1}{2} - \frac{6}{2r+2} \to \frac{1}{2}$.
+  \item \textbf{Effective Infinitude of Non-Wieferich Primes:} for every base $a \ge 2$ and threshold $N \in \N$, there exists a prime $p$ satisfying $N < p < a^{K_{1/2}^4 a^6 (N!)^3 + 1}$ and $a^{p-1} \not\equiv 1 \pmod{p^2}$.
+\end{enumerate}
+Every proof is engineered in pure natural-number arithmetic without real-analytic approximations. The accompanying Lean~4 formalization builds from scratch with zero external dependencies, zero \texttt{sorry}, and zero custom axioms; all theorems depend solely on Lean's core axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and take the exact integer-power equivalent of OpenAI's \texttt{EffectiveABC} as an explicit hypothesis.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+In late November and December 2026, OpenAI introduced \emph{Euclidean tensor geometry} and its arithmetic extension, \emph{arithmetic tensor geometry} (ATG), in the public repository \texttt{openai/math} \cite{OAI-Euc,OAI-ATG,OAI-Adelic,OAI-Sim}. By assigning indices of algebraic tensors to points in a Euclidean plane, measuring shared-index costs via convex-hull mean widths in Strassen's asymptotic spectrum, and enforcing stability under simultaneous Frobenius-norm and $2^q$-divisibility errors, ATG yields a uniform adelic comparison theory for tensors over number fields. As a flagship application, OpenAI obtained an effective form of Vojta's truncated height inequality and an effective $abc$ conjecture with explicit computable constants \cite{OAI-ABC}, accompanied by Lean~4 formalizations (\texttt{EffectiveABC.lean}) independently replayed through the Lean kernel.
+
+While OpenAI subsequently applied ATG height inequalities to prove Beal's conjecture ($x^i + y^j = z^k$ for $i,j,k \ge 3$) and the Erd\H{o}s--Mollin--Walsh conjecture \cite{OAI-Beal}, several famous closely related Diophantine problems remain absent from the \texttt{openai/math} catalog and still open in public problem registries (such as \texttt{google-deepmind/formal-conjectures} Issue~\#1766 for Generalized Pillai):
+\begin{itemize}[leftmargin=1.8em]
+  \item the \textbf{Fermat--Catalan conjecture}, which crucially includes exponent~$2$ signatures such as $(2,3,k)$ ($k\ge 7$) and $(2,4,k)$ ($k\ge 5$) excluded by Beal's conjecture;
+  \item \textbf{Generalized and Classical Pillai's conjectures} on gaps between perfect powers;
+  \item the \textbf{weak Hall conjecture} on $|x^3 - y^2|$ for arbitrary (not necessarily coprime) positive integers $x,y$;
+  \item the \textbf{infinitude of non-Wieferich primes} in any integer base $a \ge 2$.
+\end{itemize}
+
+Whereas classical conditional arguments (e.g.\ Silverman \cite{Silverman1988} for non-Wieferich primes, and folklore reductions from qualitative $abc$) yield non-effective finiteness or rely on asymptotic real-logarithmic inequalities, the \emph{effective} ATG bound in \cite{OAI-ABC} makes it possible to extract completely explicit, closed-form integer bounds for all four problems. Furthermore, by working at rational increments $\delta = 1/r$ and clearing fractional exponents via exact integer powers, every single reduction can be carried out entirely in $\N$ without floating-point or real-analytic machinery.
+
+\subsection{Contributions and Verification Scope}
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Exact pure-$\N$ interface to ATG's \texttt{EffectiveABC}.} We formulate \texttt{EffectiveABCAt r K}, which is algebraically equivalent to OpenAI's Lean statement \texttt{OAI.\allowbreak NumberTheory.\allowbreak ABC.\allowbreak Effective.\allowbreak explicit\_abc\_bound} at $\delta = 1/r$ and $K = \cutoff(1/r)$.
+  \item \textbf{Four effective, explicit Diophantine theorems.} We prove Theorems~\ref{thm:fc}--\ref{thm:nw} with explicit closed-form bounds depending solely on $K$ and the equation parameters. Notably, our proof of Weak Hall's conjecture (Theorem~\ref{thm:hall}) removes all coprimality hypotheses by observing that the common factor $d = \gcd(|x^3-y^2|, \min(x^3,y^2))$ cancels cleanly with a leftover factor $d^2 \ge 1$.
+  \item \textbf{Zero-dependency Lean~4 formalization.} Every auxiliary result—primality, Euclid's lemma, radical multiplicativity and power invariance, powerful square-divisibility, exact squarefree--powerful factorization, Hurwitz's Egyptian-fraction gap lemma, Fermat's Little Theorem, and the exact-divisor non-Wieferich criterion—is built from scratch in pure Lean~4 (\texttt{v4.33.1}) with zero external libraries, zero \texttt{sorry}, and zero custom axioms.
+\end{enumerate}
+
+\begin{remark}[Epistemic transparency]
+We follow the standard practice of formalizing each theorem with \texttt{EffectiveABCAt r K} as an \emph{explicit hypothesis} rather than a global \texttt{axiom}. Consequently, our Lean~4 codebase is unconditionally kernel-verified as an exact implication from OpenAI's Lean-verified ATG \texttt{EffectiveABC} theorem, while preserving clear separation from ongoing human peer review of OpenAI's underlying ATG manuscripts \cite{OAI-ATG,OAI-ABC}.
+\end{remark}
+
+\section{Pure-Integer Interface to ATG's Effective $abc$ Bound}
+
+For a positive integer $n \in \N$, its \emph{radical} is the product of its distinct prime divisors:
+\[
+  \rad(n) = \prod_{\substack{p \mid n \\ p\text{ prime}}} p, \qquad \rad(0) = 0.
+\]
+In \texttt{openai/math} (\texttt{lean/ComparatorChallenges/EffectiveABC.lean}), OpenAI formalizes the following effective bound obtained via arithmetic tensor geometry:
+
+\begin{theorem}[OpenAI ATG \texttt{EffectiveABC}, \cite{OAI-ABC}]\label{thm:oai-abc}
+For every real $\delta > 0$, define $\eta(\delta) = \delta/(1+2\delta)$ and the explicit cutoff
+\[
+  \cutoff(\delta) = 3^{2^{(2^{(2^{\lceil 64000/\eta(\delta)\rceil})^{50}})^3}} \in \N_{\ge 1}.
+\]
+Then for all positive coprime integers $a, b$ with $a + b = c$,
+\begin{equation}\label{eq:oai-abc}
+  c \le \cutoff(\delta)\,\rad(abc)^{1+\delta}.
+\end{equation}
+\end{theorem}
+
+Specializing \eqref{eq:oai-abc} to a rational increment $\delta = 1/r$ ($r \in \N_{\ge 1}$) with $K = \cutoff(1/r)$ and raising both sides to the $r$-th power (which is order-preserving on $\R_{\ge 0}$) yields the exact lossless natural-number statement:
+
+\begin{definition}[\texttt{EffectiveABCAt}]\label{def:abc-at}
+For integers $r \ge 1$ and $K \ge 1$, we say that $\mathsf{EffectiveABCAt}(r, K)$ holds if for all positive integers $a, b, c$ with $a + b = c$ and $\gcd(a, b) = 1$,
+\begin{equation}\label{eq:abc-nat}
+  c^r \le K^r\,\rad(abc)^{r+1}.
+\end{equation}
+\end{definition}
+
+We record the elementary properties of $\rad$ proved from first principles in \texttt{ATG/Arithmetic.lean}:
+\begin{lemma}[Basic radical properties]\label{lem:rad}
+For all positive integers $a, b, m$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item $\rad(a) \mid a$ and hence $1 \le \rad(a) \le a$.
+  \item $\rad(ab) \le \rad(a)\rad(b)$.
+  \item If $a \mid b$, then $\rad(a) \le \rad(b)$.
+  \item $\rad(a^m) = \rad(a) \le a$.
+  \item If $a$ is \emph{powerful} (i.e.\ $p \mid a \Rightarrow p^2 \mid a$ for every prime $p$), then $\rad(a)^2 \mid a$, so $\rad(a)^2 \le a$.
+\end{enumerate}
+\end{lemma}
+
+\section{Effective Fermat--Catalan Conjecture}
+
+The \emph{Fermat--Catalan conjecture} asserts that the generalized Fermat equation
+\[
+  a^m + b^n = c^k \qquad (\gcd(a,b)=1,\; a,b,c \ge 1,\; m,n,k \ge 2,\; \tfrac{1}{m}+\tfrac{1}{n}+\tfrac{1}{k} < 1)
+\]
+admits only finitely many distinct power-triples $(a^m, b^n, c^k)$. Only ten solutions are known (e.g.\ $1^m + 2^3 = 3^2$, $2^5 + 7^2 = 3^4$, $13^2 + 7^3 = 2^9$, \dots, $43^8 + 96222^3 = 30042907^2$), all featuring at least one exponent equal to~$2$.
+
+We first establish Hurwitz's sharp Egyptian-fraction gap in integer form:
+
+\begin{lemma}[Hurwitz gap, \texttt{hurwitz\_gap}]\label{lem:hurwitz}
+For all integers $m, n, k \ge 2$, if $nk + mk + mn < mnk$, then
+\begin{equation}\label{eq:hurwitz}
+  42(nk + mk + mn) \le 41\,mnk.
+\end{equation}
+Equality holds at $(m, n, k) = (2, 3, 7)$ and its permutations.
+\end{lemma}
+
+\begin{proof}
+By symmetry assume $2 \le m \le n \le k$.
+\begin{itemize}[leftmargin=1.6em]
+  \item If $m \ge 4$: then $nk + mk + mn \le 3nk$ and $4nk \le mnk$, so $42(nk+mk+mn) \le 126nk < 164nk \le 41mnk$.
+  \item If $m = 3$ and $n \ge 4$: then $42(nk+3k+3n) = 42nk + 126k + 126n \le 42nk + 252k \le 42nk + 63nk < 123nk = 41mnk$.
+  \item If $m = n = 3$: the hypothesis $6k + 9 < 9k$ forces $k \ge 4$, so $42(6k+9) = 252k + 378 \le 369k = 41mnk$.
+  \item If $m = 2$ and $n \ge 5$: then $42(nk+2k+2n) = 42nk + 84k + 84n \le 42nk + 168k \le 42nk + \frac{168}{5}nk < 82nk = 41mnk$.
+  \item If $m = 2, n = 4$: $6k + 8 < 8k$ forces $k \ge 5$, giving $42(6k+8) = 252k + 336 \le 328k = 41mnk$.
+  \item If $m = 2, n = 3$: $5k + 6 < 6k$ forces $k \ge 7$, giving $42(5k+6) = 210k + 252 \le 246k = 41mnk$.
+  \item If $m = n = 2$: $4k + 4 < 4k$ is impossible. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Effective Fermat--Catalan]\label{thm:fc}
+Assume $\mathsf{EffectiveABCAt}(83, K)$. Then every coprime positive integer solution to $a^m + b^n = c^k$ with $m, n, k \ge 2$ and $\frac{1}{m} + \frac{1}{n} + \frac{1}{k} < 1$ satisfies
+\[
+  c^k \le K^{83}.
+\]
+Consequently, every solution power-triple lies in $[1, K^{83}]^3$, and whenever $a, b, c \ge 2$, all six coordinates satisfy $\max(a,b,c,m,n,k) < K^{83}$.
+\end{theorem}
+
+\begin{proof}
+Put $C = c^k$ and $e = mnk > 0$. Since $\gcd(a,b) = 1$, we have $\gcd(a^m, b^n) = 1$. Applying $\mathsf{EffectiveABCAt}(83, K)$ to $(a^m, b^n, C)$ gives
+\[
+  C^{83} \le K^{83}\,\rad(a^m b^n c^k)^{84}.
+\]
+By Lemma~\ref{lem:rad}(ii),(iv), $\rad(a^m b^n c^k) \le \rad(a^m)\rad(b^n)\rad(c^k) \le abc$. Raising to power $84e$ and using $a^m, b^n, c^k \le C$ together with Lemma~\ref{lem:hurwitz} ($84(nk+mk+mn) \le 82e$), we obtain
+\[
+  (abc)^{84e}
+  = (a^m)^{84nk} (b^n)^{84mk} (c^k)^{84mn}
+  \le C^{84(nk + mk + mn)}
+  \le C^{82e}.
+\]
+Therefore,
+\[
+  C^{83e} = (C^{83})^e \le (K^{83})^e\,\rad(a^m b^n c^k)^{84e} \le (K^{83})^e\,(abc)^{84e} \le (K^{83})^e\, C^{82e}.
+\]
+Canceling $C^{82e} > 0$ gives $C^e \le (K^{83})^e$, and taking $e$-th roots yields $C = c^k \le K^{83}$. When $a,b,c \ge 2$, $2^m \le a^m < C$ and $a < a^m < C$ (and similarly for $b,n,c,k$), bounding all six coordinates strictly below $K^{83}$.
+\end{proof}
+
+\section{Effective Generalized and Classical Pillai Conjectures}
+
+Subbayya S.~Pillai conjectured (1935/1945) that for every fixed integer $C \ge 1$, the difference $x^m - y^n = C$ has only finitely many solutions in integers $x, y, m, n \ge 2$. The \emph{Generalized Pillai Conjecture} (tracked in \texttt{google-deepmind/formal-conjectures} Issue~\#1766) asks for finiteness of solutions to
+\[
+  A x^m - B y^n = C \qquad (x, y, m, n \ge 2,\; (m,n) \ne (2,2))
+\]
+for arbitrary fixed positive integers $A, B, C$ (excluding $(m,n)=(2,2)$ because Pell equations $x^2 - D y^2 = 1$ have infinitely many solutions).
+
+\begin{lemma}[\texttt{pillai\_xy\_sixth\_le}]\label{lem:pillai-xy}
+Let $x, y \ge 1$, $m, n \ge 2$ with $(m,n) \ne (2,2)$, and suppose $x^m \le X$ and $y^n \le X$. Then $(xy)^6 \le X^5$.
+\end{lemma}
+
+\begin{proof}
+If $m \ge 3$ and $n \ge 2$, then $6 \le 2m$ and $6 \le 3n$, so $x^6 y^6 \le (x^m)^2 (y^n)^3 \le X^5$. If $m = 2$ and $n \ge 3$, then $6 \le 3m$ and $6 \le 2n$, so $x^6 y^6 \le (x^m)^3 (y^n)^2 \le X^5$.
+\end{proof}
+
+\begin{theorem}[Effective Generalized Pillai]\label{thm:gen-pillai}
+Assume $\mathsf{EffectiveABCAt}(11, K)$. For any fixed positive integers $A, B, C \ge 1$, every integer solution to $B y^n + C = A x^m$ with $x, y, m, n \ge 2$ and $(m,n) \ne (2,2)$ satisfies
+\[
+  A x^m \le K^{11} A^{12} B^{12} C^{23},
+\]
+and hence $\max(x, y, m, n) < K^{11} A^{12} B^{12} C^{23}$.
+\end{theorem}
+
+\begin{proof}
+Set $X = A x^m$, $Y = B y^n$, and $d = \gcd(C, Y)$. Then $d \mid X$ and $1 \le d \le C$. Put $a = C/d$, $b = Y/d$, $c = X/d$, so $a + b = c$ and $\gcd(a, b) = 1$. By Lemma~\ref{lem:rad},
+\[
+  \rad(abc) \le \rad(a)\rad(b)\rad(c) \le C \cdot \rad(B y^n) \cdot \rad(A x^m) \le (ABC)(xy).
+\]
+Raising to the $12$-th power and applying Lemma~\ref{lem:pillai-xy} (since $x^m \le X$ and $y^n \le Y < X$) yields
+\[
+  \rad(abc)^{12} \le (ABC)^{12} \bigl((xy)^6\bigr)^2 \le (ABC)^{12} X^{10}.
+\]
+Applying $\mathsf{EffectiveABCAt}(11, K)$ to $(a, b, c)$ and multiplying by $d^{11} \le C^{11}$:
+\[
+  X^{11} = d^{11} c^{11}
+  \le C^{11} K^{11} \rad(abc)^{12}
+  \le K^{11} A^{12} B^{12} C^{23} X^{10}.
+\]
+Canceling $X^{10} > 0$ gives $X = A x^m \le K^{11} A^{12} B^{12} C^{23}$.
+\end{proof}
+
+\begin{corollary}[Effective Classical Pillai]\label{cor:classical-pillai}
+Assume $\mathsf{EffectiveABCAt}(11, K)$. For every $C \ge 1$, \emph{all} integer solutions to $x^m - y^n = C$ with $x, y, m, n \ge 2$ (including $m = n = 2$) satisfy $x^m \le K^{11} C^{23}$.
+\end{corollary}
+
+\begin{proof}
+For $(m,n) \ne (2,2)$, apply Theorem~\ref{thm:gen-pillai} with $A = B = 1$. For $m = n = 2$, $x^2 - y^2 = (x-y)(x+y) = C$ with $x - y \ge 1$ gives $x < x + y \le C$, hence $x^2 \le C^2 \le K^{11} C^{23}$.
+\end{proof}
+
+\section{Effective Weak Hall Conjecture}
+
+Marshall Hall Jr.\ conjectured (1971) that $|x^3 - y^2| \gg_\varepsilon x^{1/2 - \varepsilon}$ for all integers $x, y$ with $x^3 \ne y^2$. We derive a completely explicit version valid for \emph{all} positive integers $x, y$ without any coprimality assumption.
+
+\begin{theorem}[Effective Weak Hall]\label{thm:hall}
+Let $r \ge 6$ be an integer and assume $\mathsf{EffectiveABCAt}(r, K)$. Then for all positive integers $x, y \ge 1$ with $x^3 \ne y^2$, setting $k = |x^3 - y^2|$,
+\begin{equation}\label{eq:hall}
+  x^{r - 5} \le 2^{r + 1} K^{2r}\, k^{2r + 2}.
+\end{equation}
+Equivalently,
+\[
+  |x^3 - y^2| \ge \bigl(2^{r+1} K^{2r}\bigr)^{-\frac{1}{2r+2}}\, x^{\frac{1}{2} - \frac{6}{2r+2}}.
+\]
+\end{theorem}
+
+\begin{proof}
+If $y^2 > 2x^3$, then $k = y^2 - x^3 > x^3$, so $x^{r-5} \le x^{6r+6} = (x^3)^{2r+2} \le k^{2r+2} \le 2^{r+1} K^{2r} k^{2r+2}$.
+
+Now assume $y^2 \le 2x^3$. Put $m = \min(x^3, y^2)$ and $M = \max(x^3, y^2)$, so $k + m = M$, $x^3 \le M$, and $m M = x^3 y^2$. Let $d = \gcd(k, m) \ge 1$, and set $a = k/d$, $b = m/d$, $c = M/d$. Then $a + b = c$ and $\gcd(a,b) = 1$. Since $bc \mid m M = x^3 y^2$, Lemma~\ref{lem:rad} gives
+\[
+  \rad(abc) \le \rad(a)\rad(bc) \le a\,\rad(x^3 y^2) \le a x y.
+\]
+Squaring and using $y^2 \le 2x^3$ yields $\rad(abc)^2 \le a^2 x^2 y^2 \le 2 a^2 x^5$. Squaring $\mathsf{EffectiveABCAt}(r, K)$ gives
+\[
+  c^{2r} \le K^{2r} \bigl(\rad(abc)^2\bigr)^{r+1} \le 2^{r+1} K^{2r}\, a^{2r+2} x^{5r+5}.
+\]
+Multiplying both sides by $d^{2r+2}$ and using $d^2 \ge 1$, $dc = M \ge x^3$, and $da = k$:
+\[
+  x^{6r} \le M^{2r} \le d^2 (dc)^{2r} = d^{2r+2} c^{2r} \le 2^{r+1} K^{2r}\, k^{2r+2} x^{5r+5}.
+\]
+Canceling $x^{5r+5} > 0$ yields $x^{r-5} \le 2^{r+1} K^{2r} k^{2r+2}$.
+\end{proof}
+
+\section{Effective Infinitude of Non-Wieferich Primes}
+
+A prime $p$ is a \emph{Wieferich prime} for base $a \ge 2$ if $a^{p-1} \equiv 1 \pmod{p^2}$, and \emph{non-Wieferich} otherwise. Silverman \cite{Silverman1988} proved that the $abc$ conjecture implies infinitely many non-Wieferich primes in every base $a \ge 2$. Combining ATG's $\mathsf{EffectiveABCAt}(2, K)$ with an exact squarefree--powerful decomposition yields an explicit upper bound on the next non-Wieferich prime above any threshold $N$.
+
+\begin{lemma}[Exact-divisor non-Wieferich criterion]\label{lem:nw-crit}
+Let $a \ge 2$, $n \ge 1$, and let $p$ be a prime such that $p \mid a^n - 1$ and $p^2 \nmid a^n - 1$. Then $p^2 \nmid a^{p-1} - 1$.
+\end{lemma}
+
+\begin{proof}
+Clearly $p \nmid a$. Let $d = \ord_p(a) \ge 1$ be the least positive integer with $p \mid a^d - 1$. By division with remainder and Fermat's Little Theorem ($p \mid a^{p-1} - 1$), we have $d \mid n$ and $d \mid (p - 1)$. Write $a^d = 1 + kp$. If $p \mid k$, then $p^2 \mid a^d - 1 \mid a^n - 1$, contradicting $p^2 \nmid a^n - 1$; hence $p \nmid k$. Writing $p - 1 = md$ gives $1 \le m < p$, so $p \nmid m$. By induction on $m$,
+\[
+  a^{p-1} = (1 + kp)^m \equiv 1 + mkp \pmod{p^2}.
+\]
+Since $p \nmid m$ and $p \nmid k$, Euclid's lemma yields $p \nmid mk$, so $p^2 \nmid mkp$ and hence $p^2 \nmid a^{p-1} - 1$.
+\end{proof}
+
+\begin{theorem}[Effective Infinitude of Non-Wieferich Primes]\label{thm:nw}
+Assume $\mathsf{EffectiveABCAt}(2, K)$. For every integer base $a \ge 2$ and every threshold $N \in \N$, set
+\[
+  n = K^4 a^6 (N!)^3 + 1.
+\]
+Then there exists a prime $p$ satisfying $N < p < a^n$ and $a^{p-1} \not\equiv 1 \pmod{p^2}$.
+\end{theorem}
+
+\begin{proof}
+Factor $a^n - 1 = u v$ where $u$ is squarefree, every prime $p \mid u$ satisfies $p \parallel (a^n - 1)$ (i.e.\ $p \mid a^n - 1$ and $p^2 \nmid a^n - 1$), and $v$ is powerful (\texttt{exists\_squarefree\_powerful\_decomp}).
+Apply $\mathsf{EffectiveABCAt}(2, K)$ to $1 + (a^n - 1) = a^n$:
+\[
+  (a^n)^2 \le K^2\,\rad\bigl((a^n - 1) a^n\bigr)^3.
+\]
+Using Lemma~\ref{lem:rad}, $\rad\bigl((a^n-1)a^n\bigr) \le a u \rad(v)$, and since $v$ is powerful, $\rad(v)^2 \le v$, giving
+\[
+  \rad\bigl((a^n-1)a^n\bigr)^2 \le a^2 u^2 v = a^2 u (a^n - 1) \le a^2 u\, a^n.
+\]
+Squaring the $abc$ bound therefore yields
+\[
+  (a^n)^4 \le K^4 \bigl(\rad((a^n-1)a^n)^2\bigr)^3 \le K^4 a^6 u^3 (a^n)^3 \implies a^n \le K^4 a^6 u^3.
+\]
+On the other hand, since $a \ge 2$, $a^n \ge 2^n > n > K^4 a^6 (N!)^3$. Hence $K^4 a^6 (N!)^3 < K^4 a^6 u^3$, which forces $u > N!$. If every prime divisor of the squarefree integer $u$ were $\le N$, then $u = \rad(u) \le N!$, a contradiction. Thus $u$ has a prime divisor $p > N$. Clearly $p \le u \le a^n - 1 < a^n$, and since $p \parallel (a^n - 1)$, Lemma~\ref{lem:nw-crit} yields $p^2 \nmid a^{p-1} - 1$.
+\end{proof}
+
+\section{Lean 4 Formalization and Axiom Audit}
+
+All results in this paper are completely formalized in zero-dependency Lean~4 (\texttt{v4.33.1}) under the library \texttt{ATG}:
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module & Main Verified Theorems & Axioms Reported by \texttt{\#print axioms} \\
+\midrule
+\texttt{ATG/Arithmetic.lean} & \texttt{IsPrime.dvd\_mul}, \texttt{rad\_mul\_le}, \texttt{rad\_pow}, & \texttt{propext}, \texttt{Quot.sound}, \\
+ & \texttt{rad\_sq\_dvd\_of\_powerful}, \texttt{fermat\_little}, & \texttt{Classical.choice} \\
+ & \texttt{exists\_squarefree\_powerful\_decomp}, & \\
+ & \texttt{nonWieferich\_of\_exact\_dvd} & \\
+\texttt{ATG/FermatCatalan.lean} & \texttt{hurwitz\_gap}, \texttt{effective\_fermat\_catalan}, & \texttt{propext}, \texttt{Quot.sound} \\
+ & \texttt{effective\_fermat\_catalan\_all\_coords} & \\
+\texttt{ATG/Pillai.lean} & \texttt{effective\_generalized\_pillai}, & \texttt{propext}, \texttt{Classical.choice}, \\
+ & \texttt{effective\_generalized\_pillai\_all\_coords}, & \texttt{Quot.sound} \\
+ & \texttt{effective\_classical\_pillai} & \\
+\texttt{ATG/Hall.lean} & \texttt{effective\_weak\_hall} & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{ATG/NonWieferich.lean} & \texttt{effective\_nonWieferich\_gt}, & \texttt{propext}, \texttt{Classical.choice}, \\
+ & \texttt{infinitely\_many\_nonWieferich\_primes} & \texttt{Quot.sound} \\
+\bottomrule
+\end{tabular}
+\caption{Summary of Lean~4 modules and kernel axiom audit (\texttt{lake build \&\& lake env lean Check.lean}). Zero \texttt{sorryAx}, zero custom axioms, and zero \texttt{Lean.ofReduceBool} dependencies.}
+\end{table}
+
+To reproduce the verification locally with Lean~4 (\texttt{v4.33.1}):
+\begin{verbatim}
+lake build && lake env lean Check.lean
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{OAI-Euc}
+OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, \texttt{openai/math}, November 24, 2026.
+
+\bibitem{OAI-ATG}
+OpenAI, \emph{Arithmetic tensor geometry}, \texttt{openai/math}, December 11, 2026.
+
+\bibitem{OAI-Adelic}
+OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, \texttt{openai/math}, December 11, 2026.
+
+\bibitem{OAI-ABC}
+OpenAI, \emph{The $abc$ conjecture} (with Lean~4 module \texttt{EffectiveABC.lean}), \texttt{openai/math}, December 11, 2026.
+
+\bibitem{OAI-Sim}
+OpenAI, \emph{Simultaneous adelic comparison and arithmetic tensor geometry}, \texttt{openai/math}, December 14, 2026.
+
+\bibitem{OAI-Beal}
+OpenAI, \emph{Beal's conjecture and primes of order three}, \texttt{openai/math}, December 14, 2026.
+
+\bibitem{Silverman1988}
+J.~H.~Silverman, \emph{Wieferich's criterion and the $abc$-conjecture}, J.~Number Theory \textbf{30} (1988), no.~2, 226--237.
+
+\bibitem{Pillai1945}
+S.~S.~Pillai, \emph{On the equation $2^x - 3^y = 2^X + 3^Y$}, Bull.~Calcutta Math.~Soc.\ \textbf{37} (1945), 15--20.
+
+\bibitem{Hall1971}
+M.~Hall Jr., \emph{The Diophantine equation $x^3 - y^2 = k$}, in \emph{Computers in Number Theory}, Academic Press, 1971, pp.~173--198.
+\end{thebibliography}
+
+\end{document}

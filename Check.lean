@@ -1,0 +1,41 @@
+/-
+  Check.lean — Exhaustive Axiom Audit
+
+  Run with:
+      lake build && lake env lean Check.lean
+
+  Every theorem below must depend ONLY on standard Lean 4 core axioms
+  (`propext`, `Classical.choice`, `Quot.sound` — or none at all).
+  Zero `sorryAx`, zero custom `axiom`, zero `Lean.ofReduceBool`.
+-/
+
+import ATG
+
+open ATG
+
+-- Core Arithmetic Foundation
+#print axioms IsPrime.dvd_mul
+#print axioms rad_mul_le
+#print axioms rad_pow
+#print axioms rad_sq_dvd_of_powerful
+#print axioms exists_squarefree_powerful_decomp
+#print axioms fermat_little
+#print axioms nonWieferich_of_exact_dvd
+
+-- 1. Effective Fermat–Catalan Conjecture
+#print axioms hurwitz_gap
+#print axioms effective_fermat_catalan
+#print axioms effective_fermat_catalan_all_coords
+
+-- 2. Effective Generalized & Classical Pillai's Conjecture
+#print axioms pillai_xy_sixth_le
+#print axioms effective_generalized_pillai
+#print axioms effective_generalized_pillai_all_coords
+#print axioms effective_classical_pillai
+
+-- 3. Effective Weak Hall's Conjecture
+#print axioms effective_weak_hall
+
+-- 4. Effective Infinitude of Non-Wieferich Primes
+#print axioms effective_nonWieferich_gt
+#print axioms infinitely_many_nonWieferich_primes
