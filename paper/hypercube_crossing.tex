@@ -1,0 +1,398 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=1.05in]{geometry}
+
+\setlength{\emergencystretch}{2.5em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Hypersphere Width Thresholds for k-Way Competing Tensor Factorizations via Euclidean and Arithmetic Tensor Geometry},
+  pdfauthor={earthking11}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\title[Hypersphere Width Thresholds for $k$-Way Competing Factorizations]{Hypersphere Width Thresholds for $k$-Way Competing Tensor Factorizations via Euclidean and Arithmetic Tensor Geometry}
+
+\author{earthking11}
+\date{December 17, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We generalize the two-way crossing lower bound of Naslund and Feng (arXiv:2612.21913, Theorem~14.3) from the Euclidean plane ($k=2$) to arbitrary dimension $k \ge 2$ using the internal geometric machinery of OpenAI's Euclidean Tensor Geometry and Arithmetic Tensor Geometry (ATG). Specifically, consider $2^k$ tensor indices placed at the vertices $Q_k = \{\pm c_1\} \times \cdots \times \{\pm c_k\} \subset \R^k$, a target tensor $Y_k(n)$ consisting of $2^{k-1}$ antipodal crossing wires each carrying $n$ bits (alphabet size $d = 2^n$), and a sum $X = \sum_{r=1}^k X^{(r)}$ of $k$ competing factorization banks across the $k$ coordinate bipartitions with widths $m_r = 2^{\rho_r n}$.
+
+We prove that the sharp Euclidean impossibility region is the open $k$-dimensional hypersphere
+\[
+  \sum_{r=1}^{k} \rho_r^2 \;<\; 4^{k-1}.
+\]
+Our proof introduces three completely explicit geometric ingredients in $\R^k$: (i)~a closed-form strict ball placement $c_r = \alpha_r + \varepsilon$ with $\alpha_r = \rho_r / 2^{k-1}$ and $\varepsilon = (1 - \sum \alpha_r^2)/(2\sum \alpha_r + k + 2)$; (ii)~a $2k$-point internal Steiner wire contraction inside $\conv(Q_k)$ (preserving the exact Gaussian mean width $W(Q_k) = 2\sum_{r=1}^k c_r$) governed by a purely polynomial saving identity; and (iii)~an exact unit-sphere optimal Steiner bound via Lagrange's identity that recovers Feng's $\cos(\phi - \tau)$ at $k=2$ without trigonometry. Combining this linear-in-$n$ price gap with OpenAI's unconditional Euclidean prices in $\R^k$ rules out exact $k$-bank factorization over \emph{every} field whenever $\sum_{r=1}^k \rho_r^2 < 4^{k-1}$ and $n$ exceeds an explicit threshold. Furthermore, because the gathering excess at the origin vanishes identically ($\chi(Q_k) = 0$) in every dimension $k \ge 2$, under the existence of a modular spectral $k$-flat (unconditional for $k=2$; the explicit hypothesis of OpenAI's multi-dimensional modular theorem for $k \ge 3$), fixed-modulus tensor-power amplification drives the optimal relative Frobenius error of any dyadic modular approximation $Y_k = X + G + L$ ($X \in 2^{-b}\Z$, $G \in 2^q\Z$, bounded $b/q$) to~$1$. Along the balanced diagonal $\rho_1 = \cdots = \rho_k$, our hypersphere beats the $\ell_1$-simplex $\sum \rho_r < 2^{k-1}$ by a factor of $\sqrt{k}$, while coarsening $Q_k \to Q_2$ shows tightness on all $\binom{k}{2}$ coordinate great-circle arcs. All algebraic, geometric, amplification, and witness theorems are formally verified in zero-dependency Lean~4 (\texttt{v4.33.1}) with zero \texttt{sorry} and zero custom axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Background and motivation}
+A central theme of OpenAI's recently introduced \emph{Euclidean Tensor Geometry} \cite{openai_euc} and \emph{Arithmetic Tensor Geometry} (ATG) \cite{openai_atg} is that asymptotic spectral points of tensors can be organized into isometric copies of finite-dimensional Euclidean spaces (and Hilbert spaces), assigning to every placed tensor $T$ a geometric price $H(T)$ that is additive on tensor products, monotone under local linear contractions, respects direct sums up to the Gaussian mean width $W(S)$ of the convex hull of the site configuration $S$, and evaluates a wire of alphabet size $d$ between sites $x, y \in \R^k$ to $\norm{x - y} \log_2 d$.
+
+In the planar case $k = 2$, Naslund's Crossing Problem asks when two competing matrix-rank factorizations across the vertical and horizontal cuts of a $4$-tensor can jointly represent (or approximate) two crossing wires connecting diagonally opposite corners of a rectangle. In December~2026, Feng \cite[Theorem~14.3]{feng2026} combined planar Euclidean prices on a rectangle with OpenAI's planar two-error modular comparison \cite[Theorems~5.8 and~8.1]{openai_atg} and fixed-modulus tensor-power amplification to show that whenever the bank width exponents satisfy $\rho_1^2 + \rho_2^2 < 4$ and the fractional-to-integer bit ratio $b/q$ stays bounded, the optimal relative Frobenius error tends to~$1$ as $n \to \infty$---strictly extending the linear determinant barrier $\rho_1 + \rho_2 < 2$ to the entire open quarter-disk.
+
+A natural question is how this Euclidean obstruction behaves in \emph{higher dimensions} $k \ge 3$, where $2^k$ tensor sites sit at the vertices of a $k$-dimensional hypercube and $k$ competing factorization banks attempt to synthesize $2^{k-1}$ antipodal crossing wires.
+
+\subsection{Why flattening ranks are completely blind for \texorpdfstring{$k \ge 2$}{k >= 2}}
+Fix $k \ge 2$ and let $V_k = \{\pm 1\}^k$ index the $2^k$ vertices of the $k$-dimensional hypercube. For an alphabet size $d = 2^n$, define the \emph{antipodal crossing tensor}
+\begin{equation}\label{eq:target}
+  Y_k(n) \;=\; \bigotimes_{\{\sigma, -\sigma\} \in V_k / \{\pm 1\}} \sum_{i = 1}^{d} e_i^{(\sigma)} \otimes e_i^{(-\sigma)},
+\end{equation}
+which places $2^{k-1}$ independent $n$-bit identity wires between antipodal vertex pairs $(\sigma, -\sigma)$. A \emph{$k$-bank competing factorization} writes $X = \sum_{r=1}^k X^{(r)}$, where the $r$-th bank $X^{(r)}$ has matrix rank at most $m_r = 2^{\rho_r n}$ across the $r$-th coordinate bipartition
+\[
+  V_k \;=\; V_k^{(r,+)} \sqcup V_k^{(r,-)}, \qquad V_k^{(r,\pm)} = \{\sigma \in V_k : \sigma_r = \pm 1\}.
+\]
+
+Across any fixed coordinate cut $r$, all $2^{k-1}$ antipodal wires cross the cut, so the flattening matrix of $Y_k(n)$ across cut $r$ is the identity matrix of size $d^{2^{k-1}} \times d^{2^{k-1}}$ (rank $d^{2^{k-1}}$). However, a \emph{single} rank-$1$ term $A(V_k^{(j,+)}) \cdot B(V_k^{(j,-)})$ from any \emph{other} bank $j \ne r$ splits each factor evenly across cut $r$ into $2^{k-2}$ indices on each side, so across cut $r$ it flattens to a Kronecker product $A \otimes B$ of rank up to $d^{2^{k-2}} \cdot d^{2^{k-2}} = d^{2^{k-1}}$. Thus even $m_j = 1$ ($\rho_j = 0$) already saturates the full flattening rank across every cut $r \ne j$. Naive single-cut rank lower bounds are therefore completely blind once two or more banks compete.
+
+\subsection{Main results}
+By placing the $2^k$ exterior sites on an axis-aligned box $Q_k \subset \R^k$ and introducing $2k$ internal Steiner sites at $\pm \varepsilon e_r \in \conv(Q_k)$, we obtain a sharp, dimension-uniform hypersphere threshold directly from the internal geometry of Euclidean and Arithmetic Tensor Geometry.
+
+\begin{theorem}[Exact $k$-Way Algebraic Impossibility in $\R^k$]\label{thm:exact}
+Fix any dimension $k \ge 2$, any base field $\F$, and nonnegative width exponents $\rho = (\rho_1, \dots, \rho_k) \in \R_{\ge 0}^k$ strictly inside the $k$-dimensional hypersphere
+\begin{equation}\label{eq:hypersphere}
+  \sum_{r=1}^{k} \rho_r^2 \;<\; 4^{k-1}.
+\end{equation}
+Set $\alpha_r = \rho_r / 2^{k-1}$, $\delta = 1 - \sum_{r=1}^k \alpha_r^2 > 0$,
+\[
+  \varepsilon \;=\; \frac{\delta}{2\sum_{r=1}^k \alpha_r + k + 2} \;\in\; (0,1), \qquad
+  c_r \;=\; \alpha_r + \varepsilon, \qquad
+  R \;=\; \sqrt{\sum_{r=1}^k c_r^2} \;<\; 1.
+\]
+Under OpenAI's unconditional Euclidean Tensor Geometry prices in $\R^k$ \cite[Theorem~1.1]{openai_euc}, for any $k$-bank sum $X = \sum_{r=1}^k X^{(r)}$ over $\F$ with bank widths $m_r \le 2^{\rho_r n}$ placed at $Q_k = \{\pm c_1\} \times \cdots \times \{\pm c_k\}$,
+\begin{equation}\label{eq:gap}
+  H(Y_k(n)) - H(X) \;\ge\; 2^{k-1}\varepsilon^2 n - W(Q_k)\log_2 k,
+  \qquad W(Q_k) = 2\sum_{r=1}^k c_r.
+\end{equation}
+In particular, for every $n > \dfrac{W(Q_k)\log_2 k}{2^{k-1}\varepsilon^2}$, we have $H(X) < H(Y_k(n))$ and no exact $k$-bank factorization $Y_k(n) = \sum_{r=1}^k X^{(r)}$ exists over $\F$.
+\end{theorem}
+
+\begin{theorem}[Multi-Dimensional ATG Two-Error Floor and Fixed-Modulus Amplification]\label{thm:modular}
+Keep the setting of Theorem~\ref{thm:exact} with $\sum_{r=1}^k \rho_r^2 < 4^{k-1}$, and assume a modular spectral $k$-flat exists (proved unconditionally for $k = 2$ in \cite[Theorem~5.8]{openai_atg}; the explicit hypothesis of OpenAI's multi-dimensional comparison \cite[Theorem~8.1]{openai_atg} for $k \ge 3$). Let $Y_k(n) = X + G + L$ be any decomposition over $\R$ or $\C$ with $k$-bank sum $X \in 2^{-b}\Z$, wraparound $G \in 2^q\Z$ ($b \ge 0$, $q \ge 1$), and Frobenius relative error $\epsilon = \norm{L}_F / \norm{Y_k}_F$. Write $\alpha_{\mathrm{err}} = \log_2(1 + 3\epsilon)$, $\beta = b/(b+q)$, $\Delta = W(Q_k) = 2\sum_{r=1}^k c_r$, and $\Lambda_n = H(Y_k(n)) - H(X)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{Vanishing gathering excess:} At the origin $o = 0 \in \R^k$, the gathering excess vanishes identically in every dimension $k \ge 2$:
+  \[
+    \chi(Q_k) \;=\; \sum_{\sigma \in V_k} \norm{v_\sigma - 0} \cdot n - H(Y_k(n)) \;=\; 2^k R n - 2^k R n \;=\; 0.
+  \]
+  Hence both excess error penalties $K_L$ and $K_G$ in \cite[Theorem~8.1]{openai_atg} vanish identically.
+  \item \textbf{Single-copy modular error floor:} Whenever $\Lambda_n > 0$ (in particular for all $n > \Delta\log_2 k / (2^{k-1}\varepsilon^2)$),
+  \[
+    \alpha_{\mathrm{err}} \;\ge\; 1 - \beta - \frac{\Delta\log_2 3}{\Lambda_n}.
+  \]
+  \item \textbf{Fixed-modulus tensor-power amplification:} For every integer $m \ge 1$ with $\Lambda_n > \Delta\log_2 m$, putting $t_m = q/(mb + q)$ and $\alpha_m = \log_2(1 + 3\epsilon^m)$,
+  \[
+    \alpha_m \;\ge\; t_m - \frac{\Delta\log_2 3}{\Lambda_n - \Delta\log_2 m}.
+  \]
+  Consequently, whenever $b/q \le C$ stays bounded (even at fixed modulus $q = 1$), the infimum of the relative Frobenius error $\epsilon$ tends to~$1$ as $n \to \infty$ throughout the entire open hypersphere $\sum_{r=1}^k \rho_r^2 < 4^{k-1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope and transparency of hypotheses]
+Theorem~\ref{thm:exact} requires only ordinary Euclidean prices in $\R^k$, which OpenAI proved unconditionally for all real Hilbert spaces and all fields in \cite[Theorem~1.1]{openai_euc}. Theorem~\ref{thm:modular} is unconditional for $k = 2$ (recovering \cite[Theorem~14.3]{feng2026}) and conditional on the existence of a modular spectral $k$-flat for $k \ge 3$, matching the exact hypothesis of \cite[Theorem~8.1]{openai_atg}. Neither theorem relies on any Diophantine conjecture or \texttt{abc}-type black box.
+\end{remark}
+
+\section{Hypercube Geometry, Mean Width, and Vanishing Gathering Excess}
+
+Let $c = (c_1, \dots, c_k) \in \R_{>0}^k$ with Euclidean norm $R = \sqrt{\sum_{r=1}^k c_r^2}$, and place the $2^k$ exterior sites at the hypercube vertices
+\[
+  v_\sigma \;=\; (\sigma_1 c_1, \dots, \sigma_k c_k) \;\in\; \R^k, \qquad \sigma \in V_k = \{\pm 1\}^k.
+\]
+Every vertex lies on the sphere of radius $R$ centered at the origin, and each antipodal pair $(v_\sigma, -v_\sigma)$ has Euclidean separation $\norm{v_\sigma - (-v_\sigma)} = 2R$. Since $Y_k(n)$ is the tensor product of $2^{k-1}$ antipodal $n$-bit wires, additivity on tensor products gives
+\begin{equation}\label{eq:target-price}
+  H(Y_k(n)) \;=\; 2^{k-1} \cdot (2R) \cdot n \;=\; 2^k R n.
+\end{equation}
+
+\begin{proposition}[Exact Gaussian Mean Width and Steiner Invariance]\label{prop:mean-width}
+Let $Q_k = \{v_\sigma : \sigma \in V_k\} \subset \R^k$, and let $S_k = Q_k \cup \{\pm x_r e_r : 1 \le r \le k\}$ be obtained by adjoining $2k$ internal Steiner sites with $0 \le x_r \le c_r$. Then $\conv(S_k) = \conv(Q_k) = \prod_{r=1}^k [-c_r, c_r]$, and the Gaussian mean width \cite[\S 1]{openai_euc} is given in closed form by
+\begin{equation}\label{eq:mean-width}
+  W(S_k) \;=\; W(Q_k) \;=\; 2 \sum_{r=1}^k c_r \;\le\; 2\sqrt{k}\, R.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $0 \le x_r \le c_r$, each Steiner point $\pm x_r e_r$ lies in the axis-aligned box $\prod_{j=1}^k [-c_j, c_j] = \conv(Q_k)$, so $\conv(S_k) = \conv(Q_k)$. Let $g = (g_1, \dots, g_k) \sim \mathcal{N}(0, I_k)$ be a standard Gaussian vector in $\R^k$. By definition of the normalized mean width in \cite{openai_euc},
+\[
+  W(Q_k) \;=\; \sqrt{2\pi}\,\E\!\left[\max_{\sigma \in \{\pm 1\}^k} \sum_{r=1}^k \sigma_r c_r g_r\right]
+  \;=\; \sqrt{2\pi}\,\sum_{r=1}^k c_r\,\E[|g_r|]
+  \;=\; \sqrt{2\pi} \cdot \sqrt{\frac{2}{\pi}}\sum_{r=1}^k c_r
+  \;=\; 2\sum_{r=1}^k c_r.
+\]
+The upper bound $2\sum c_r \le 2\sqrt{k}R$ follows by Cauchy--Schwarz. At $k = 2$, $W(Q_2) = 2(c_1 + c_2)$ is precisely the semiperimeter of the rectangle $[-c_1, c_1] \times [-c_2, c_2]$, matching \cite[\S 14]{feng2026}.
+\end{proof}
+
+\begin{proposition}[Vanishing Gathering Excess in Every Dimension]\label{prop:gathering}
+For every $k \ge 2$ and every box $Q_k \subset \R^k$, gathering all $2^k$ exterior indices of $Y_k(n)$ to the origin $o = 0$ incurs zero excess cost:
+\[
+  \chi(Q_k) \;=\; \min_{o \in \R^k} \sum_{\{\sigma, -\sigma\}} n\bigl(\norm{v_\sigma - o} + \norm{-v_\sigma - o}\bigr) - H(Y_k(n)) \;=\; 0.
+\]
+\end{proposition}
+
+\begin{proof}
+By the triangle inequality, $\norm{v_\sigma - o} + \norm{-v_\sigma - o} \ge \norm{2v_\sigma} = 2R$ for every $o \in \R^k$, so $\chi(Q_k) \ge 0$. At $o = 0$, $\norm{v_\sigma - 0} + \norm{-v_\sigma - 0} = R + R = 2R$ for every antipodal pair, achieving equality $\sum_{\sigma \in V_k} R n - 2^k R n = 0$.
+\end{proof}
+
+\section{Constructive Ball Placement and Exact Steiner Contraction}
+
+To make the entire proof constructive, elementary, and amenable to zero-dependency formal verification in an arbitrary ordered field with square roots, we avoid trigonometric parametrizations and instead construct an explicit interior ball placement directly from the hypersphere slack $\delta = 1 - \sum_{r=1}^k \alpha_r^2 > 0$.
+
+\begin{lemma}[Constructive Strict Ball Placement]\label{lem:ball}
+Let $k \ge 1$ and $\alpha_1, \dots, \alpha_k \ge 0$ satisfy $\sum_{r=1}^k \alpha_r^2 < 1$. Set
+\[
+  \delta \;=\; 1 - \sum_{r=1}^k \alpha_r^2 \;>\; 0, \qquad
+  S \;=\; \sum_{r=1}^k \alpha_r \;\ge\; 0, \qquad
+  \varepsilon \;=\; \frac{\delta}{2S + k + 2}.
+\]
+Then $0 < \varepsilon < 1$, and setting $c_r = \alpha_r + \varepsilon$ yields $R^2 = \sum_{r=1}^k c_r^2 < 1$. Moreover, for $k \ge 2$, normalizing $\hat{c}_r = c_r / R$ produces a unit vector $\hat{c} \in S^{k-1}$ with $\alpha_r < \hat{c}_r < 1$ for every $r \in \{1,\dots,k\}$.
+\end{lemma}
+
+\begin{proof}
+Since $0 < \delta \le 1 < 2S + k + 2$, we have $0 < \varepsilon < 1$ and hence $\varepsilon^2 \le \varepsilon$. Expanding the sum of squares gives
+\[
+  \sum_{r=1}^k (\alpha_r + \varepsilon)^2
+  \;=\; \sum_{r=1}^k \alpha_r^2 + 2\varepsilon S + k\varepsilon^2
+  \;\le\; \sum_{r=1}^k \alpha_r^2 + \varepsilon(2S + k)
+  \;<\; \sum_{r=1}^k \alpha_r^2 + \varepsilon(2S + k + 2)
+  \;=\; \sum_{r=1}^k \alpha_r^2 + \delta \;=\; 1.
+\]
+For $k \ge 2$, $R = \sqrt{\sum c_r^2} \in (0, 1)$, so $\hat{c}_r = c_r/R > c_r = \alpha_r + \varepsilon > \alpha_r$, while $\sum_{j \ne r} c_j^2 > 0$ implies $c_r^2 < R^2$ and thus $\hat{c}_r < 1$.
+\end{proof}
+
+\begin{lemma}[Exact Polynomial Steiner Wire Saving]\label{lem:steiner-poly}
+Let $\alpha \ge 0$, $0 < \varepsilon < 1$, $c = \alpha + \varepsilon$, and $c^2 \le R^2 \le 1$ with $R = \sqrt{R^2}$. Then
+\begin{equation}\label{eq:poly-saving}
+  \sqrt{R^2 - 2c\varepsilon + \varepsilon^2} + \alpha\varepsilon \;\le\; R - \frac{\varepsilon^2}{2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $t = \alpha\varepsilon + \frac{1}{2}\varepsilon^2$. Since $\varepsilon < 1$, we have $t \le \alpha + \varepsilon = c \le R$, so $R - t \ge 0$. Because $c = \alpha + \varepsilon$, the radicand simplifies to
+\[
+  \mathrm{rad} \;=\; R^2 - 2(\alpha + \varepsilon)\varepsilon + \varepsilon^2 \;=\; R^2 - 2\alpha\varepsilon - \varepsilon^2 \;\ge\; c^2 - 2c\varepsilon + \varepsilon^2 \;=\; \alpha^2 \;\ge\; 0.
+\]
+Using $2t = 2\alpha\varepsilon + \varepsilon^2$, we compute the exact difference of squares:
+\begin{align*}
+  (R - t)^2 - \mathrm{rad}
+  &\;=\; \bigl(R^2 - R(2\alpha\varepsilon + \varepsilon^2) + t^2\bigr) - \bigl(R^2 - (2\alpha\varepsilon + \varepsilon^2)\bigr) \\
+  &\;=\; (1 - R)(2\alpha\varepsilon + \varepsilon^2) + t^2 \;\ge\; 0,
+\end{align*}
+since $R \le 1$, $\alpha \ge 0$, and $\varepsilon > 0$. Taking square roots yields $\sqrt{\mathrm{rad}} \le R - t = R - \alpha\varepsilon - \frac{1}{2}\varepsilon^2$, which is~\eqref{eq:poly-saving}.
+\end{proof}
+
+At unit radius $R = 1$, optimizing the Steiner displacement $x_r \in [0, c_r]$ yields the sharp analytic bound in $\R^k$, proved purely algebraically via Lagrange's identity.
+
+\begin{proposition}[Optimal Unit-Sphere Steiner Value]\label{prop:optimal-steiner}
+For any $0 \le \alpha < c < 1$, the minimum of $f(x) = \sqrt{1 - 2cx + x^2} + \alpha x$ over $x \in [0, c]$ is attained at $x^* = c - \frac{\alpha}{\sqrt{1-\alpha^2}}\sqrt{1 - c^2} \in (0, c)$, with exact value
+\begin{equation}\label{eq:lagrange}
+  f(x^*) \;=\; \alpha c + \sqrt{1 - \alpha^2}\sqrt{1 - c^2} \;<\; 1.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $s_\alpha = \sqrt{1 - \alpha^2} > 0$ and $s_c = \sqrt{1 - c^2} > 0$. By Lagrange's identity,
+\[
+  (\alpha c + s_\alpha s_c)^2 + (c s_\alpha - \alpha s_c)^2 \;=\; (\alpha^2 + s_\alpha^2)(c^2 + s_c^2) \;=\; 1.
+\]
+Moreover, $(c s_\alpha)^2 - (\alpha s_c)^2 = c^2(1 - \alpha^2) - \alpha^2(1 - c^2) = c^2 - \alpha^2 > 0$, so $c s_\alpha - \alpha s_c \ne 0$, whence $(\alpha c + s_\alpha s_c)^2 < 1$ and~\eqref{eq:lagrange} follows. For $k = 2$, writing $\alpha = \cos\phi$ and $c = \cos\tau$ ($0 < \tau < \phi \le \pi/2$) recovers Feng's exact planar factor $\cos\phi\cos\tau + \sin\phi\sin\tau = \cos(\phi - \tau) < 1$ \cite[\S 14]{feng2026}.
+\end{proof}
+
+\section{Proof of Exact \texorpdfstring{$k$}{k}-Way Impossibility (Theorem~\ref{thm:exact})}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Let $\alpha_r = \rho_r / 2^{k-1} \ge 0$, so $\sum_{r=1}^k \alpha_r^2 = 4^{-(k-1)}\sum_{r=1}^k \rho_r^2 < 1$. By Lemma~\ref{lem:ball}, $\varepsilon = (1 - \sum \alpha_r^2)/(2\sum \alpha_r + k + 2) \in (0, 1)$ gives $c_r = \alpha_r + \varepsilon$ with $R^2 = \sum_{r=1}^k c_r^2 < 1$.
+
+Fix a bank $r \in \{1, \dots, k\}$ of rank $m_r \le 2^{\rho_r n}$ across the $r$-th coordinate cut $V_k^{(r,+)} \sqcup V_k^{(r,-)}$. Place two internal Steiner sites at $u_r^+ = +\varepsilon e_r$ and $u_r^- = -\varepsilon e_r$ inside $\conv(Q_k)$. Following OpenAI's local-contraction / Steiner construction \cite[Corollary~6.2]{openai_euc}:
+\begin{itemize}[leftmargin=1.8em]
+  \item Connect each of the $2^{k-1}$ vertices $v_\sigma$ with $\sigma_r = +1$ to $u_r^+$ via an $n$-bit wire, and each of the $2^{k-1}$ vertices $v_\sigma$ with $\sigma_r = -1$ to $u_r^-$ via an $n$-bit wire. Every one of these $2^k$ exterior wires has identical Euclidean length
+  \[
+    \norm{v_\sigma - \sigma_r \varepsilon e_r} \;=\; \sqrt{(c_r - \varepsilon)^2 + \sum_{j \ne r} c_j^2} \;=\; \sqrt{R^2 - 2c_r\varepsilon + \varepsilon^2}.
+  \]
+  \item Connect $u_r^+$ to $u_r^-$ via a single central wire of length $\norm{u_r^+ - u_r^-} = 2\varepsilon$ carrying $\log_2 m_r \le \rho_r n$ bits.
+  \item Contract the local bank tensors at $u_r^+$ and $u_r^-$ to scalar outputs.
+\end{itemize}
+By wire pricing and monotonicity under local contractions \cite[Theorem~1.1]{openai_euc},
+\begin{align*}
+  H(X^{(r)})
+  &\;\le\; 2^k n \sqrt{R^2 - 2c_r\varepsilon + \varepsilon^2} + 2\varepsilon \rho_r n \\
+  &\;=\; 2^k n \left(\sqrt{R^2 - 2c_r\varepsilon + \varepsilon^2} + \alpha_r \varepsilon\right).
+\end{align*}
+Since $c_r^2 \le R^2 < 1$, Lemma~\ref{lem:steiner-poly} applies to every bank $r \in \{1, \dots, k\}$ uniformly:
+\[
+  H(X^{(r)}) \;\le\; 2^k n\left(R - \frac{\varepsilon^2}{2}\right) \;=\; 2^k R n - 2^{k-1}\varepsilon^2 n \;=\; H(Y_k(n)) - 2^{k-1}\varepsilon^2 n.
+\]
+All $2k$ Steiner sites lie in $\conv(Q_k)$, so placing trivial scalar factors at unused Steiner sites preserves both the prices and the mean width $W(S_k) = W(Q_k) = 2\sum_{r=1}^k c_r$ (Proposition~\ref{prop:mean-width}). Applying the direct-sum $\operatorname{soft}_W$ rule across the $k$ banks gives
+\[
+  H\!\left(\sum_{r=1}^k X^{(r)}\right) \;\le\; \max_{1 \le r \le k} H(X^{(r)}) + W(Q_k)\log_2 k \;\le\; H(Y_k(n)) - 2^{k-1}\varepsilon^2 n + W(Q_k)\log_2 k,
+\]
+establishing~\eqref{eq:gap}. Whenever $n > W(Q_k)\log_2 k / (2^{k-1}\varepsilon^2)$, we have $H(X) < H(Y_k(n))$, contradicting $X = Y_k(n)$.
+\end{proof}
+
+\section{Multi-Dimensional ATG Two-Error Stability and Amplification (Theorem~\ref{thm:modular})}
+
+\begin{proof}[Proof of Theorem~\ref{thm:modular}]
+Part~(i) is Proposition~\ref{prop:gathering}. Under the existence of a modular spectral $k$-flat, OpenAI's multi-dimensional modular comparison \cite[Theorem~8.1]{openai_atg} (applied with $D = 2$, $S = S_k$, $w = H(Y_k(n))$, and $K_L = K_G \le \chi(Q_k) = 0$) states that whenever $\theta = 1 - \alpha_{\mathrm{err}} - \beta > 0$,
+\begin{equation}\label{eq:atg-two-error}
+  \theta\,\Lambda_n \;=\; \theta\bigl(H(Y_k(n)) - H(X)\bigr) \;\le\; \Delta\, h(\theta, \alpha_{\mathrm{err}}, \beta) \;\le\; \Delta \log_2 3,
+\end{equation}
+where $h$ is the ternary Shannon entropy and $\Delta = W(Q_k)$. If $\Lambda_n > 0$ and $\theta > 0$, dividing~\eqref{eq:atg-two-error} by $\Lambda_n$ gives $\theta \le (\Delta\log_2 3)/\Lambda_n$, i.e., $\alpha_{\mathrm{err}} \ge 1 - \beta - (\Delta\log_2 3)/\Lambda_n$; if $\theta \le 0$, the inequality holds trivially since $(\Delta\log_2 3)/\Lambda_n \ge 0$. This proves~(ii).
+
+For~(iii), we generalize Feng's fixed-modulus amplification \cite[Lemma~14.3b]{feng2026} from $k = 2$ to arbitrary $k \ge 2$. Write $V = Y_k(n) - G$, so $V$ is integral, $V \equiv Y_k(n) \pmod{2^q}$, and $V - L = X$. For any integer $m \ge 1$, set $G_m = Y_k(n)^{\otimes m} - V^{\otimes m} \in 2^q\Z$ and $Z_m = V^{\otimes m} - L^{\otimes m} \in 2^{-mb}\Z$, giving the $m$-th tensor-power decomposition
+\[
+  Y_k(n)^{\otimes m} \;=\; Z_m + G_m + L^{\otimes m}, \qquad \frac{\norm{L^{\otimes m}}_F}{\norm{Y_k(n)^{\otimes m}}_F} \;=\; \epsilon^m.
+\]
+Grouping corresponding sites of the $m$ copies keeps the site set $S_k$ and mean width $\Delta = W(Q_k)$ unchanged while scaling both $H(Y_k)$ and the origin gathering cost by $m$, so the gathering excess remains $m\chi(Q_k) = 0$. Telescoping $Z_m = \sum_{j=0}^{m-1} V^{\otimes j} \otimes X \otimes L^{\otimes (m-1-j)}$ and bounding each factor $V, L$ by its origin-gathering cost $H(Y_k(n))$ yields $H(Z_m) \le (m-1)H(Y_k(n)) + H(X) + \Delta\log_2 m$, hence
+\[
+  \Lambda_m \;:=\; m H(Y_k(n)) - H(Z_m) \;\ge\; \Lambda_n - \Delta\log_2 m.
+\]
+Applying \cite[Theorem~8.1]{openai_atg} at bit parameters $(mb, q)$ with $t_m = 1 - \beta_m = q/(mb + q)$ and $\alpha_m = \log_2(1 + 3\epsilon^m)$ gives $(t_m - \alpha_m)\Lambda_m \le \Delta\log_2 3$ whenever $t_m - \alpha_m > 0$. Provided $\Lambda_n > \Delta\log_2 m$, we deduce
+\[
+  \alpha_m \;\ge\; t_m - \frac{\Delta\log_2 3}{\Lambda_n - \Delta\log_2 m}.
+\]
+When $b/q \le C$, we have $t_m \ge 1/(1 + mC)$, while $\Lambda_n \ge 2^{k-1}\varepsilon^2 n - \Delta\log_2 k \to \infty$ as $n \to \infty$. Thus for every fixed $m \ge 1$,
+\[
+  \liminf_{n \to \infty} \epsilon \;\ge\; \left(\frac{2^{1/(1 + mC)} - 1}{3}\right)^{1/m}.
+\]
+Letting $m \to \infty$, the right-hand side converges to~$1$ (as $2^{1/(1+mC)} - 1 \ge \frac{\ln 2}{1 + mC}$ has $m$-th root $\to 1$), proving $\liminf_{n \to \infty} \epsilon \ge 1$. Returning $X = 0$ achieves $\epsilon = 1$.
+\end{proof}
+
+\section{Separation Over the \texorpdfstring{$\ell_1$}{l1}-Simplex, Boundary Tightness, and Open Problem}
+
+\subsection{Universal \texorpdfstring{$\sqrt{k}$}{sqrt(k)}-factor separation over the \texorpdfstring{$\ell_1$}{l1}-simplex}
+At $k = 2$, the linear determinant bound is the $\ell_1$-simplex $\rho_1 + \rho_2 < 2$, whereas the Euclidean bound reaches the quarter-circle $\rho_1^2 + \rho_2^2 < 4$. In general dimension $k \ge 2$, comparing the $\ell_1$-simplex $\sum_{r=1}^k \rho_r < 2^{k-1}$ against our $\ell_2$-hypersphere $\sum_{r=1}^k \rho_r^2 < 4^{k-1}$ reveals a growing dimensional separation:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Diagonal exponent separation ($\sqrt{k}$ factor):} Along $\rho_1 = \cdots = \rho_k = \rho$, the $\ell_1$-simplex stops at $\rho = 2^{k-1}/k$, whereas Theorem~\ref{thm:exact} extends all the way to $\rho < 2^{k-1}/\sqrt{k}$, allowing a total exponent sum $\sum_{r=1}^k \rho_r$ approaching $\sqrt{k}\cdot 2^{k-1}$.
+  \item \textbf{Super-exponential volume separation:} In the positive orthant $\R_{\ge 0}^k$, the volume ratio of the $\ell_2$-hypersphere to the $\ell_1$-simplex is
+  \[
+    \frac{\operatorname{Vol}(B_2^+)}{\operatorname{Vol}(B_1^+)} \;=\; \frac{\pi^{k/2}\, k!}{2^k\,\Gamma(k/2 + 1)} \;\sim\; \sqrt{2}\left(\frac{\pi k}{2e}\right)^{k/2},
+  \]
+  growing from $\pi/2 \approx 1.57$ ($k=2$) to $\pi \approx 3.14$ ($k=3$), $7.40$ ($k=4$), and $19.74$ ($k=5$).
+\end{itemize}
+
+\begin{proposition}[Universal Beyond-Simplex Witnesses]\label{prop:witnesses}
+For every integer $k \ge 2$, the explicit balanced rational exponent $\rho = (2^k + 1)/(2k)$ satisfies both $\sum_{r=1}^k \rho > 2^{k-1}$ and $\sum_{r=1}^k \rho^2 < 4^{k-1}$. Table~\ref{tab:witnesses} records minimal integer/rational witnesses for $k = 2, 3, 4, 5$.
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Verified balanced witnesses strictly above the $\ell_1$-simplex ($\sum \rho_r > 2^{k-1}$) yet strictly inside the $\ell_2$-hypersphere ($\sum \rho_r^2 < 4^{k-1}$).}
+\label{tab:witnesses}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Dimension $k$ & Balanced $\rho$ & $\ell_1$ sum $\sum \rho_r$ & Simplex cap $2^{k-1}$ & $\ell_2$ sum $\sum \rho_r^2$ & Hypersphere cap $4^{k-1}$ \\
+\midrule
+$2$ & $6/5$ & $12/5 = 2.4$ & $2$ & $72/25 = 2.88$ & $4$ \\
+$3$ & $2$ & $6$ & $4$ & $12$ & $16$ \\
+$4$ & $3$ & $12$ & $8$ & $36$ & $64$ \\
+$5$ & $7$ & $35$ & $16$ & $245$ & $256$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Boundary tightness on all \texorpdfstring{$\binom{k}{2}$}{C(k,2)} coordinate great-circle arcs}
+\begin{proposition}[Great-Circle Tightness via $Q_k \to Q_2$ Coarsening]\label{prop:tightness}
+For every $k \ge 2$, every distinct pair $1 \le i < j \le k$, and every point on the coordinate great-circle arc
+\[
+  \rho_i^2 + \rho_j^2 \;=\; 4^{k-1}, \qquad \rho_\ell = 0 \quad (\ell \notin \{i, j\}),
+\]
+exact integral $2$-bank recovery of $Y_k(n)$ is achievable with bank widths $m_i = 2^{\rho_i n + o(n)}$ and $m_j = 2^{\rho_j n + o(n)}$.
+\end{proposition}
+
+\begin{proof}
+Group the $2^k$ vertices of $Q_k$ into $4$ corner clusters indexed by $(\sigma_i, \sigma_j) \in \{\pm 1\}^2$, each containing $2^{k-2}$ vertices. Exactly $2^{k-2}$ antipodal wires connect $(+, +)$ to $(-, -)$, and $2^{k-2}$ connect $(+, -)$ to $(-, +)$, so $Y_k(n)$ coarsens identically to the $2$-dimensional crossing tensor $Y_2(N)$ with $N = 2^{k-2} n$ bits per wire. Applying OpenAI's $k=2$ integral crossing construction \cite[Theorem~4.1]{openai_euc} (as adapted in \cite[\S 14]{feng2026}) with planar exponents $\tilde{\rho}_i = \rho_i / 2^{k-2}$ and $\tilde{\rho}_j = \rho_j / 2^{k-2}$ satisfies $\tilde{\rho}_i^2 + \tilde{\rho}_j^2 = 4^{-(k-2)}(\rho_i^2 + \rho_j^2) = 4$, yielding exact recovery with widths $2^{\tilde{\rho}_i N + o(N)} = 2^{\rho_i n + o(n)}$ and $2^{\tilde{\rho}_j N + o(N)} = 2^{\rho_j n + o(n)}$.
+\end{proof}
+
+\begin{openproblem}[Interior Hypersphere Constructions for $k \ge 3$]
+Proposition~\ref{prop:tightness} proves that Theorem~\ref{thm:exact} is asymptotically tight along all $\binom{k}{2}$ coordinate great-circle arcs of the hypersphere $\sum_{r=1}^k \rho_r^2 = 4^{k-1}$. Does there exist an exact (or integral) $k$-bank factorization of $Y_k(n)$ achieving $m_r = 2^{\rho_r n + o(n)}$ at \emph{every} interior point of the positive hypersphere $\sum_{r=1}^k \rho_r^2 = 4^{k-1}$ (for instance, at the $k=3$ balanced point $\rho_1 = \rho_2 = \rho_3 = 4/\sqrt{3}$)?
+\end{openproblem}
+
+\section{Zero-Dependency Lean 4 Formalization and Axiom Audit}
+
+Every algebraic, geometric, pricing-gap, modular-floor, tensor-power amplification, and separation theorem in Sections~3--6 has been formally verified in pure, zero-dependency Lean~4 (\texttt{leanprover/lean4:v4.33.1}) in the module \texttt{ATG/HypercubeCrossing.lean}. To eliminate external dependencies and global axioms, all real-field calculations are proved abstractly over an axiom-free typeclass \texttt{OrderedSqrtField F} (an ordered field equipped with a square root satisfying $\sqrt{a} \ge 0$ and $(\sqrt{a})^2 = a$, instantiated by $\R$). The OpenAI Euclidean pricing and multi-dimensional ATG two-error stability properties are passed explicitly as local structure hypotheses (\texttt{EuclideanHypercubePricing} and \texttt{ATGTwoErrorHypercube}), never as global axioms.
+
+Running \texttt{lake build \&\& lake env lean Check.lean} succeeds with zero errors, zero warnings, zero \texttt{sorryAx}, and zero custom axioms (Table~\ref{tab:lean}).
+
+\begin{table}[htbp]
+\centering
+\caption{Formal verification audit of \texttt{ATG/HypercubeCrossing.lean} (Lean~4 \texttt{v4.33.1}, zero dependencies).}
+\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result in paper & Lean~4 theorem (\texttt{ATG.Hypercube.*}) & Kernel axioms \\
+\midrule
+Lemma~\ref{lem:ball} (ball) & \texttt{exists\_strict\_ball\_placement} & \texttt{propext, Classical.choice, Quot.sound} \\
+Lemma~\ref{lem:ball} ($S^{k-1}$) & \texttt{unit\_sphere\_placement} & \texttt{propext, Classical.choice, Quot.sound} \\
+Lemma~\ref{lem:steiner-poly} & \texttt{steiner\_wire\_saving} & \texttt{propext, Classical.choice, Quot.sound} \\
+Proposition~\ref{prop:optimal-steiner} & \texttt{optimal\_steiner\_unit\_sphere} & \texttt{propext, Classical.choice, Quot.sound} \\
+Theorem~\ref{thm:exact} (gap) & \texttt{hypercube\_price\_gap} & \texttt{propext, Classical.choice, Quot.sound} \\
+Theorem~\ref{thm:exact} (exact) & \texttt{hypercube\_exact\_impossibility} & \texttt{propext, Classical.choice, Quot.sound} \\
+Theorem~\ref{thm:modular}(ii) & \texttt{hypercube\_modular\_error\_floor} & \texttt{propext, Classical.choice, Quot.sound} \\
+Theorem~\ref{thm:modular}(ii) (full) & \texttt{hypercube\_end\_to\_end\_modular\_floor} & \texttt{propext, Classical.choice, Quot.sound} \\
+Theorem~\ref{thm:modular}(iii) & \texttt{hypercube\_tensor\_power\_amplification} & \texttt{propext, Classical.choice, Quot.sound} \\
+Proposition~\ref{prop:witnesses} ($k=2..5$) & \texttt{witness\_beyond\_simplex\_k2..k5} & \emph{none} (kernel \texttt{decide}) \\
+Proposition~\ref{prop:witnesses} ($\forall k \ge 2$) & \texttt{exists\_beyond\_simplex\_for\_all\_k} & \texttt{propext, Quot.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{openai_euc}
+OpenAI,
+\emph{Euclidean geometry in the asymptotic spectrum of tensors},
+OpenAI Math repository (\texttt{openai/math}, Family~379), November~24, 2026.
+
+\bibitem{openai_atg}
+OpenAI,
+\emph{Arithmetic tensor geometry},
+OpenAI Math repository (\texttt{openai/math}, Family~382), December~11, 2026.
+
+\bibitem{feng2026}
+P.~Feng,
+\emph{The Cost of Sharing Information},
+arXiv:2612.21913, December~14, 2026.
+
+\bibitem{aimath_repo}
+earthking11,
+\emph{aimath: Formalized Research in Euclidean and Arithmetic Tensor Geometry},
+GitHub repository, \url{https://github.com/earthking11/aimath}, December~2026.
+
+\end{thebibliography}
+
+\end{document}

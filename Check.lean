@@ -11,7 +11,23 @@
 
 import ATG
 
-open ATG
+open ATG ATG.Hypercube
+
+-- 0. Original Research: k-Dimensional Hypercube Antipodal Crossing (Internal ATG Geometry)
+#print axioms exists_strict_ball_placement
+#print axioms unit_sphere_placement
+#print axioms steiner_wire_saving
+#print axioms optimal_steiner_unit_sphere
+#print axioms hypercube_price_gap
+#print axioms hypercube_exact_impossibility
+#print axioms hypercube_modular_error_floor
+#print axioms hypercube_end_to_end_modular_floor
+#print axioms hypercube_tensor_power_amplification
+#print axioms witness_beyond_simplex_k2
+#print axioms witness_beyond_simplex_k3
+#print axioms witness_beyond_simplex_k4
+#print axioms witness_beyond_simplex_k5
+#print axioms exists_beyond_simplex_for_all_k
 
 -- Core Arithmetic Foundation
 #print axioms IsPrime.dvd_mul
