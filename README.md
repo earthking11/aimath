@@ -2,6 +2,7 @@
 
 **基于 OpenAI “欧氏 / 算术张量几何（Euclidean & Arithmetic Tensor Geometry, ATG）” 的原创高维超球面交叉定理与数论形式化验证（零依赖纯 Lean 4 `v4.33.1`）**
 
+[![DOI Universal](https://zenodo.org/badge/DOI/10.5281/zenodo.25320395.svg)](https://doi.org/10.5281/zenodo.25320395)
 [![DOI Johnson](https://zenodo.org/badge/DOI/10.5281/zenodo.25317851.svg)](https://doi.org/10.5281/zenodo.25317851)
 [![DOI Elliptope](https://zenodo.org/badge/DOI/10.5281/zenodo.25313109.svg)](https://doi.org/10.5281/zenodo.25313109)
 [![DOI Hypercube](https://zenodo.org/badge/DOI/10.5281/zenodo.25311870.svg)](https://doi.org/10.5281/zenodo.25311870)
@@ -15,10 +16,11 @@
 
 ---
 
-## 一、最新原创研究（Paper IV）：普适维数坍缩、加权 $2$-分支完备分类、半正定对偶与 Bent 函数 $2$-设计压缩定理
+## 一、最新原创研究（Paper IV）：普适维数坍缩、加权 $2$-分支完备分类、半正定对偶与 Bent 函数 $2$-设计压缩定理（Zenodo DOI `10.5281/zenodo.25320395`）
 
 > **100% 无条件原创定理（零 `abc`/ERH/Schanuel 依赖）**：在任意加权切分系统 $(L, m, w, M)$ 上一次性解决四个核心结构公开问题——证明任意维希尔伯特空间最优配置恒可精确坍缩至 $D \le \min(m, L)$ 维；给出任意 $L$ 线束加权 $2$-分支系统的精确充要闭式阈值区域；建立 Delorme–Poljak 半正定对偶与对称 $(L, s, \lambda)$-BIBD 线性压缩恒等式并证明 Fano 平面 $PG(2, 2)$ 是唯一亚临界有限射影平面；构造无穷 Sylvester–Hadamard $2$-设计族并用 Maiorana–McFarland Bent 特征向量确立 $1\text{D}$ 精确极小极大阈值 $2^m - 1$，揭示“指数 Johnson 方案无界 $\Theta(\sqrt{L})$ 乘法分离 vs. 线性 $2$-设计精确加性缺口 $1$”的深刻几何二分现象。
 
+- 🏛️ **Zenodo 预印本永久 DOI**：[`10.5281/zenodo.25320395`](https://doi.org/10.5281/zenodo.25320395)（所有版本概念 DOI：[`10.5281/zenodo.25320394`](https://doi.org/10.5281/zenodo.25320394)）
 - 📄 **独立学术论文 PDF（作者：`liyunyi`，14 页 AMS 排版）**：[`paper/dimension_collapse_and_designs.pdf`](paper/dimension_collapse_and_designs.pdf)（源码见 [`paper/dimension_collapse_and_designs.tex`](paper/dimension_collapse_and_designs.tex)）
 - 💻 **Lean 4 形式化源码**：[`ATG/DimensionCollapseAndDesigns.lean`](ATG/DimensionCollapseAndDesigns.lean)（3,158 行零依赖纯 Lean 4，16 条新核心定理，全量通过内核公理审计）
 
@@ -223,6 +225,17 @@ lake build && lake env lean Check.lean
 ## 八、学术引用 / Citation
 
 ```bibtex
+@misc{liyunyi2026universal,
+  author       = {liyunyi},
+  title        = {Universal Dimension Collapse, Complete 2-Bank Classification, Semidefinite Duality, and Bent-Function 2-Design Compression in Euclidean and Arithmetic Tensor Geometry},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.25320395},
+  url          = {https://doi.org/10.5281/zenodo.25320395}
+}
+
 @misc{liyunyi2026johnson,
   author       = {liyunyi},
   title        = {The Johnson-Scheme Phase Transition in Euclidean and Arithmetic Tensor Geometry: Exact Three-Regime Hilbert-Space Optimality and Unbounded $\sqrt{L}$ Dimension Separation},
