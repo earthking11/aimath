@@ -11,9 +11,24 @@
 
 import ATG
 
-open ATG ATG.Hypercube ATG.Elliptope
+open ATG ATG.Hypercube ATG.Elliptope ATG.Johnson
 
--- 0A. Original Research II: Antipodal Elliptope, Walsh–Hadamard & Dimension Jump
+-- 0A. Original Research III: Johnson-Scheme Exact Three-Regime Phase Transition
+#print axioms johnson_double_absorption
+#print axioms subsetsOfSize_length
+#print axioms count_pair_coords
+#print axioms johnson_off_diag_sum
+#print axioms johnson_exact_hilbert_identity
+#print axioms johnson_subcritical_optimality
+#print axioms regular_simplex_exact_bank_norm
+#print axioms johnson_critical_invariance
+#print axioms johnson_supercritical_1d_collapse
+#print axioms collinear_1d_exact_bank_norm
+#print axioms balanced_halfcut_1d_universal_ceiling
+#print axioms balanced_halfcut_simplex_exceeds_sqrtL
+#print axioms johnson_simplex_elliptope_impossibility
+
+-- 0B. Original Research II: Antipodal Elliptope, Walsh–Hadamard & Dimension Jump
 #print axioms universal_steiner_poly_bound
 #print axioms elliptope_bank_steiner_saving
 #print axioms elliptope_exact_impossibility

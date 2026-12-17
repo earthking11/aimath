@@ -1,0 +1,527 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=1.05in]{geometry}
+
+\setlength{\emergencystretch}{2.5em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={The Johnson-Scheme Phase Transition in Euclidean and Arithmetic Tensor Geometry: Exact Three-Regime Hilbert-Space Optimality and Unbounded sqrt(L) Dimension Separation},
+  pdfauthor={liyunyi}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+
+\title[The Johnson-Scheme Phase Transition in Tensor Geometry]{The Johnson-Scheme Phase Transition in Euclidean and Arithmetic Tensor Geometry: Exact Three-Regime Hilbert-Space Optimality and Unbounded $\sqrt{L}$ Dimension Separation}
+
+\author{liyunyi}
+\date{December 17, 2026}
+
+\begin{document}
+
+\begin{abstract}
+In Euclidean and Arithmetic Tensor Geometry (OpenAI, 2026; Feng, arXiv:2612.21913, \S 20.1), the optimal impossibility threshold against $m$ competing factorization banks is governed by maximizing the bank signature norms $\norm{v_r(P)}_2 = \norm{\sum_{\ell=1}^L M_{r,\ell} p_\ell}_2$ over antipodal unit-sphere placements $P = (p_1, \dots, p_L) \in (S^{D-1})^L$ in an arbitrary real Hilbert space $\R^D$. While orthogonal cut families ($M M^\top = L I_m$) satisfy a universal Bessel--Parseval ceiling, the global optimal placement geometry for general \emph{non-orthogonal} cut families has remained completely open beyond the single case $L = 3, s = 1$.
+
+We completely solve the global Hilbert-space optimal placement problem for the full \emph{Johnson-scheme cut family} $\mathcal{J}(L, s)$ consisting of all $m = \binom{L}{s}$ constant-weight competing cuts ($M_{S,\ell} = -1$ for $\ell \in S$, $+1$ for $\ell \notin S$) for every $L \ge 2$ and every $0 \le s \le L$. Writing $\Sigma = \sum_{\ell=1}^L p_\ell$ for the placement centroid, we prove the exact universal Hilbert-space identity
+\[
+  L(L - 1)\sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2
+  \;=\;
+  \binom{L}{s}\Bigl[4 L s (L - s) + \bigl((L - 2s)^2 - L\bigr)\norm{\Sigma}_2^2\Bigr].
+\]
+This single identity reveals a sharp \emph{three-regime geometric phase transition} governed by the discriminant $\Delta(L, s) = (L - 2s)^2 - L$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{Subcritical balanced band} ($(L - 2s)^2 < L$): The global Hilbert-space optimum is $\frac{4s(L-s)}{L-1} > (L - 2s)^2$, attained simultaneously across all $\binom{L}{s}$ banks by an explicit closed-form \emph{centered regular $(L-1)$-simplex} embedded in $\R^L$ (with zero centroid and uniform pairwise inner product $-1/(L-1)$).
+  \item \textbf{Critical invariance line} ($(L - 2s)^2 = L$, realized by the infinite quadratic family $L = t^2$, $s = t(t \pm 1)/2$ for all $t \ge 2$): The total squared bank energy equals $\binom{L}{s} L$ \emph{identically for every antipodal placement $P$ in every Hilbert space $\R^D$}. Here the Johnson cut matrix forms an exact tight frame ($M^\top M = \binom{L}{s} I_L$), and $1$-dimensional collinear placements and $(L-1)$-simplices tie exactly at $\norm{v_S}_2 = t = \sqrt{L}$.
+  \item \textbf{Supercritical imbalanced band} ($(L - 2s)^2 > L$): High-dimensional geometry yields zero advantage; the global Hilbert-space optimum collapses to $1$ dimension, with $\sum_S \norm{v_S(P)}_2^2 \le \binom{L}{s}(L - 2s)^2$ attained simultaneously on every bank by the collinear placement $p_1 = \dots = p_L = 1 \in \R^1$.
+\end{enumerate}
+Finally, for balanced half-cuts ($L = 2q$, $s = q$), we prove an \emph{unbounded $\Theta(\sqrt{L})$ dimension separation}: every $1$-dimensional placement $p \in \{\pm 1\}^{2q}$ suffers a worst-case bank norm of at most~$2$ ($\min_S |v_S| \le 2$ for every $q \ge 1$), whereas the regular $(2q-1)$-simplex achieves $\norm{v_S}_2 = \frac{2q}{\sqrt{2q-1}} > \sqrt{2q}$ across all $\binom{2q}{q} \sim \frac{4^q}{\sqrt{\pi q}}$ competing banks simultaneously, yielding exponential-bank impossibility over every field and fixed-modulus ATG Frobenius error convergence to~$1$. All $13$ core theorems are formally verified in zero-dependency Lean~4 (\texttt{v4.33.1}) with zero \texttt{sorry} and zero custom axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, Phase Diagram, and Main Theorems}
+
+\subsection{Non-orthogonal competing cuts in Euclidean and Arithmetic Tensor Geometry}
+OpenAI's \emph{Euclidean Tensor Geometry} \cite{openai_euc} and \emph{Arithmetic Tensor Geometry} (ATG) \cite{openai_atg} embed finite point configurations $S \subset \R^D$ into the asymptotic spectrum of tensors over arbitrary fields $\F$, producing unconditional algebraic impossibility lower bounds for exact competing tensor factorizations and, via fixed-modulus tensor-power amplification on modular spectral $D$-flats, relative Frobenius error lower bounds approaching~$1$.
+
+In \cite[\S 20.1]{feng2026}, Feng isolated the central geometric optimization problem behind this method: given a wire tensor and a collection of $m$ competing bipartition banks, how should the tensor sites be placed in Euclidean space $\R^D$ to maximize the impossibility threshold across all $m$ banks simultaneously, and what is the true Hilbert-space optimum?
+
+In two preceding papers, we developed the foundations of this program:
+\begin{itemize}[leftmargin=1.5em]
+  \item In \cite{liyunyi2026hypercube}, we resolved the $k$-dimensional hypercube coordinate-cut family ($k$ orthogonal cuts on $2^k$ vertices), establishing the exact open hypersphere threshold $\sum_{r=1}^k \rho_r^2 < 4^{k-1}$.
+  \item In \cite{liyunyi2026elliptope}, we established the general \emph{Antipodal Elliptope Theorem} for arbitrary weighted wire matchings and arbitrary signed cut--wire incidence matrices $M \in \{-1, 0, +1\}^{m \times L}$: placing wire endpoints antipodally at $\pm p_\ell \in S^{D-1} \subset \R^D$ forces zero origin gathering excess ($\chi(0) = 0$) in every dimension $D$, and rules out exact $m$-bank factorization over every field (and drives fixed-modulus ATG Frobenius error to~$1$) whenever every width exponent satisfies
+  \begin{equation}\label{eq:bank-cond}
+    \rho_r \;<\; \norm{v_r(P)}_2, \qquad v_r(P) \;=\; \sum_{\ell=1}^L M_{r,\ell}\, p_\ell \;\in\; \R^D.
+  \end{equation}
+  For \emph{orthogonal} (partial-Hadamard) cut systems $M M^\top = L I_m$---including the infinite Sylvester--Walsh family $m = L = 2^s$---we proved the exact Bessel--Parseval ceiling $\sum_{r=1}^m \norm{v_r(P)}_2^2 \le L^2$. Beyond the orthogonal regime, we discovered a striking single example at $L = 3$ ($M = J_3 - 2 I_3$): every $1$-dimensional placement satisfies $\min_r |v_r| = 1$, whereas a $2$-dimensional equilateral triangle achieves $\norm{v_1}_2 = \norm{v_2}_2 = \norm{v_3}_2 = 2$, beating the $1\text{D}$ ceiling by a factor of~$2$ and reaching the global Hilbert-space optimum $\sum_{r=1}^3 \norm{v_r}_2^2 = 12$.
+\end{itemize}
+
+That isolated $L = 3$ phenomenon raises a fundamental structural question:
+\begin{quote}\emph{
+  Is the $L = 3$ dimension jump a low-dimensional fluke, or part of a universal high-dimensional phase transition? For general $L$ wires and constant-weight non-orthogonal cuts of Hamming weight $s$, when do higher-dimensional Euclidean placements strictly beat $1$-dimensional placements, when do they collapse back to~$1\text{D}$, and can the separation between $1\text{D}$ and high-dimensional Tensor Geometry grow unboundedly with $L$?
+}\end{quote}
+
+\subsection{The Johnson-scheme cut family and its phase diagram}
+Fix an integer $L \ge 2$ of unit-weight antipodal wire pairs on $2L$ sites ($w_1 = \dots = w_L = 1$), and fix an integer cut weight $0 \le s \le L$. Let $\binom{[L]}{s}$ denote the set of all $m = \binom{L}{s}$ subsets $S \subseteq \{1, \dots, L\}$ of cardinality $|S| = s$ (the vertex set of the \emph{Johnson association scheme} $J(L, s)$ \cite{delsarte1973,bannai1984}). Each subset $S \in \binom{[L]}{s}$ defines a full-crossing bipartition cut with signed incidence row
+\begin{equation}\label{eq:mask-sign}
+  M_{S,\ell} \;=\;
+  \begin{cases}
+    -1, & \ell \in S, \\
+    +1, & \ell \notin S,
+  \end{cases}
+  \qquad
+  v_S(P) \;=\; \sum_{\ell=1}^{L} M_{S,\ell}\, p_\ell \;\in\; \R^D.
+\end{equation}
+Notice that $M$ has $\binom{L}{s}$ rows---exponentially many in $L$ when $s \approx L/2$---and is heavily \emph{non-orthogonal} (its rows are linearly dependent whenever $\binom{L}{s} > L$). In particular, $(L, s) = (3, 1)$ is precisely the $3 \times 3$ matrix $J_3 - 2I_3$ from \cite{liyunyi2026elliptope}.
+
+Our main discovery is that the entire $(L, s)$ parameter plane partitions into exactly \emph{three geometric phases} separated by the parabolic boundary $(L - 2s)^2 = L$, summarized in Table~\ref{tab:phase-diagram}.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete three-regime phase diagram of the Johnson-scheme cut family $\mathcal{J}(L, s)$ ($L \ge 2$, $0 \le s \le L$) across all real Hilbert spaces $\R^D$, governed by $\Delta(L, s) = (L - 2s)^2 - L$.}
+\label{tab:phase-diagram}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Regime & Discriminant $\Delta(L,s)$ & Optimal $\norm{v_S}_2^2$ & Optimal Geometry & Min.~Dim. \\
+\midrule
+\textbf{Subcritical} & $(L - 2s)^2 < L$ & $\dfrac{4s(L-s)}{L-1}$ & Regular $(L-1)$-simplex & $L - 1$ \\
+\textbf{Critical Line} & $(L - 2s)^2 = L$ & $L = t^2$ & \emph{Every} $P \in (S^{D-1})^L$ (avg.) & $1$ \\
+\textbf{Supercritical} & $(L - 2s)^2 > L$ & $(L - 2s)^2$ & Collinear $1\text{D}$ ($p_1 = \dots = p_L$) & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Concrete landmarks on this phase diagram include:
+\begin{itemize}[leftmargin=1.5em]
+  \item $(L, s) = (3, 1)$: $\Delta = 1^2 - 3 = -2 < 0$ (subcritical); $\frac{4 \cdot 1 \cdot 2}{2} = 4$, recovering \cite[Theorem~1.4]{liyunyi2026elliptope} ($\norm{v_S}_2 = 2$ on the $2\text{D}$ equilateral triangle).
+  \item $(L, s) = (4, 1), (9, 3), (16, 6), \dots, (t^2, t(t-1)/2)$: $\Delta = 0$ (critical invariance line); every placement in every Hilbert space $\R^D$ has average squared bank norm identically equal to $t^2 = L$.
+  \item $(L, s) = (5, 1)$: $\Delta = 3^2 - 5 = +4 > 0$ (supercritical); collinear $1\text{D}$ gives $|v_S|^2 = 9$ vs.~simplex $\frac{4 \cdot 1 \cdot 4}{4} = 4$, so $1\text{D}$ beats every higher-dimensional centered configuration.
+  \item $(L, s) = (2q, q)$: $\Delta = -2q < 0$ (deepest subcritical balanced half-cuts); $1\text{D}$ is uniformly capped at $\min_S |v_S| \le 2$ for every $q \ge 1$, while the regular $(2q-1)$-simplex achieves $\norm{v_S}_2 = \frac{2q}{\sqrt{2q-1}} > \sqrt{2q}$ across all $\binom{2q}{q}$ cuts simultaneously.
+\end{itemize}
+
+\subsection{Statement of main theorems}
+
+\begin{theorem}[Universal Johnson-Scheme Hilbert-Space Identity]\label{thm:exact-identity}
+Let $L \ge 2$ and $0 \le s \le L$. For every dimension $D \ge 1$ and every antipodal unit-sphere placement $P = (p_1, \dots, p_L) \in (S^{D-1})^L$ ($\norm{p_\ell}_2 = 1$), writing $\Sigma = \sum_{\ell=1}^L p_\ell \in \R^D$ for the centroid vector, the total squared bank energy across all $\binom{L}{s}$ constant-weight cuts satisfies the exact algebraic identity
+\begin{equation}\label{eq:johnson-master}
+  L(L - 1)\sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2
+  \;=\;
+  \binom{L}{s}\Bigl[4 L s (L - s) + \bigl((L - 2s)^2 - L\bigr)\norm{\Sigma}_2^2\Bigr].
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Complete Three-Regime Phase Transition]\label{thm:three-regimes}
+Let $L \ge 2$ and $0 \le s \le L$, and set $\Delta(L, s) = (L - 2s)^2 - L$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{Subcritical regime ($\Delta(L, s) < 0$):} Every antipodal placement $P \in (S^{D-1})^L$ in every Hilbert space $\R^D$ satisfies
+  \begin{equation}\label{eq:subcritical}
+    \sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2
+    \;\le\;
+    \binom{L}{s}\,\frac{4s(L - s)}{L - 1},
+  \end{equation}
+  with equality if and only if the placement is centered ($\Sigma = 0$). Moreover, the explicit \emph{regular $(L - 1)$-simplex} $P^{\mathrm{simp}} \in (S^{L-1})^L \subset \R^L$ defined by
+  \begin{equation}\label{eq:simplex-def}
+    (p_\ell^{\mathrm{simp}})_j \;=\;
+    \begin{cases}
+      \dfrac{L - 1}{\sqrt{L(L - 1)}}, & j = \ell, \\[8pt]
+      \dfrac{-1}{\sqrt{L(L - 1)}}, & j \ne \ell,
+    \end{cases}
+    \qquad (1 \le \ell, j \le L),
+  \end{equation}
+  satisfies $\norm{p_\ell^{\mathrm{simp}}}_2 = 1$, $\Sigma^{\mathrm{simp}} = 0$, and attains equality \emph{uniformly on every single cut} simultaneously:
+  \begin{equation}\label{eq:simplex-exact}
+    \norm{v_S(P^{\mathrm{simp}})}_2^2 \;=\; \frac{4s(L - s)}{L - 1}
+    \qquad \forall\, S \in \binom{[L]}{s}.
+  \end{equation}
+  \item \textbf{Critical invariance line ($\Delta(L, s) = 0$):} Whenever $(L - 2s)^2 = L$ (which holds for the infinite quadratic family $L = t^2$, $s = t(t-1)/2$ or $t(t+1)/2$, $t \ge 2$), the total squared energy is completely independent of both the placement $P$ and the ambient dimension $D$:
+  \begin{equation}\label{eq:critical}
+    \sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2 \;=\; \binom{L}{s}\, L
+    \qquad \forall\, D \ge 1,\;\forall\, P \in (S^{D-1})^L.
+  \end{equation}
+  In particular, both $1\text{D}$ collinear placements and the regular $(L-1)$-simplex attain the exact uniform norm $\norm{v_S}_2 = \sqrt{L} = t$ across all $\binom{L}{s}$ cuts.
+  \item \textbf{Supercritical regime ($\Delta(L, s) > 0$):} Every antipodal placement $P \in (S^{D-1})^L$ in every Hilbert space $\R^D$ satisfies
+  \begin{equation}\label{eq:supercritical}
+    \sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2
+    \;\le\;
+    \binom{L}{s}\,(L - 2s)^2,
+  \end{equation}
+  attained uniformly across all $\binom{L}{s}$ cuts by the $1$-dimensional collinear placement $p_1 = \dots = p_L = 1 \in \R^1$, for which $|v_S|^2 = (L - 2s)^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unbounded $\Theta(\sqrt{L})$ Dimension Separation for Balanced Half-Cuts]\label{thm:separation}
+Let $q \ge 1$, $L = 2q$, and $s = q$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{Universal $1\text{D}$ constant ceiling:} For \emph{every} $1$-dimensional antipodal placement $p \in \{\pm 1\}^{2q}$, there exists a balanced half-cut $S \in \binom{[2q]}{q}$ such that
+  \begin{equation}\label{eq:1d-ceiling}
+    \bigl|v_S(p)\bigr| \;=\; \left|\sum_{\ell=1}^{2q} M_{S,\ell}\, p_\ell\right| \;\le\; 2.
+  \end{equation}
+  Consequently, $1$-dimensional Euclidean Tensor Geometry can never rule out balanced half-cut competing banks with uniform width exponent $\rho \ge 2$, regardless of how large $L = 2q$ grows.
+  \item \textbf{High-dimensional $\sqrt{L}$ lower bound across all $\binom{2q}{q}$ cuts:} By contrast, the regular $(2q - 1)$-simplex $P^{\mathrm{simp}} \in (S^{2q-1})^{2q}$ achieves, on \emph{every one} of the $m = \binom{2q}{q}$ balanced half-cuts simultaneously,
+  \begin{equation}\label{eq:highd-simplex}
+    \norm{v_S(P^{\mathrm{simp}})}_2^2 \;=\; \frac{4q^2}{2q - 1} \;>\; 2q \;=\; L
+    \qquad \Longrightarrow \qquad
+    \norm{v_S(P^{\mathrm{simp}})}_2 \;>\; \sqrt{L}.
+  \end{equation}
+\end{enumerate}
+Thus the ratio between the optimal high-dimensional threshold and the best possible $1$-dimensional threshold grows at least as $\sqrt{L}/2 = \Theta(\sqrt{L}) \to \infty$, while simultaneously covering exponentially many $\binom{2q}{q} \sim \frac{4^q}{\sqrt{\pi q}}$ competing factorization banks.
+\end{theorem}
+
+\begin{theorem}[Exponential $\binom{L}{s}$-Bank Impossibility in Euclidean and Arithmetic Tensor Geometry]\label{thm:atg-impossibility}
+Let $L \ge 2$, $1 \le s \le L - 1$, and let $\mathcal{F} = \{S_1, \dots, S_m\} \subseteq \binom{[L]}{s}$ be any collection of $m \ge 1$ competing cuts of weight $s$ (including the full exponential Johnson family $m = \binom{L}{s}$). Suppose the bank width exponents satisfy
+\begin{equation}\label{eq:simplex-threshold}
+  0 \;\le\; \rho_r \;<\; \sqrt{\frac{4s(L - s)}{L - 1}}
+  \qquad \forall\, r \in \{1, \dots, m\}.
+\end{equation}
+Then placing the $2L$ sites antipodally on the regular $(L - 1)$-simplex $P^{\mathrm{simp}} \subset \R^L$ yields $\norm{v_{S_r}(P^{\mathrm{simp}})}_2 > \rho_r$ for every $r \in \{1, \dots, m\}$. By the Antipodal Elliptope Theorem \cite[Theorem~1.1]{liyunyi2026elliptope}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Under OpenAI's unconditional Euclidean prices in $\R^L$ \cite{openai_euc}, no exact $m$-bank factorization $Y(n) = \sum_{r=1}^m X^{(r)}$ exists over \emph{any} field $\F$ for all sufficiently large~$n$.
+  \item Because $\chi(0) = 0$ holds identically for $P^{\mathrm{simp}}$, under a modular spectral $L$-flat \cite[Theorem~8.1]{openai_atg}, fixed-modulus tensor-power amplification forces the optimal relative Frobenius error in any bounded-denominator dyadic decomposition $Y(n) = X + G_{\mathrm{mod}} + L$ to satisfy $\liminf_{n \to \infty} \norm{L}_F / \norm{Y(n)}_F = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Exponential bank count versus direct-sum penalty]
+In the full balanced Johnson family ($L = 2q$, $s = q$, $m = \binom{2q}{q}$), the number of competing factorization banks is exponential in $L$, yet the direct-sum Gaussian mean-width penalty $W(S)\log_2 m$ in OpenAI's Euclidean price inequality satisfies $\log_2 \binom{2q}{q} < 2q = L$, which is purely a constant in the wire-exponent parameter~$n$. Because the linear-in-$n$ Steiner price gap $\gamma_{\min}\, n$ grows without bound as $n \to \infty$, all $\binom{2q}{q}$ competing banks are ruled out simultaneously with threshold exceeding $\sqrt{2q}$.
+\end{remark}
+
+\section{Combinatorial Double-Absorption and the Universal Hilbert-Space Identity}
+
+We first compute the exact off-diagonal sign correlation sum across the Johnson scheme $\binom{[L]}{s}$ purely algebraically, avoiding division by $L(L-1)$ until the final step so that the entire proof holds over any ordered field with square roots.
+
+\begin{lemma}[Johnson Double-Absorption Identity]\label{lem:double-absorption}
+For every pair of integers $L \ge 2$ and $0 \le s \le L$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $L(L - 1)\binom{L - 2}{s - 2} = s(s - 1)\binom{L}{s}$ \textup{(with $\binom{L-2}{s-2} = 0$ if $s < 2$)};
+  \item $L(L - 1)\binom{L - 2}{s} = (L - s)(L - s - 1)\binom{L}{s}$;
+  \item $L(L - 1)\binom{L - 2}{s - 1} = s(L - s)\binom{L}{s}$ \textup{(with $\binom{L-2}{s-1} = 0$ if $s = 0$)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All three identities follow from repeated application of the single absorption identity $k\binom{n}{k} = n\binom{n - 1}{k - 1}$ and its complement $(n - k)\binom{n}{k} = n\binom{n - 1}{k}$ (proved directly by induction on $n$ from Pascal's recurrence $\binom{n+1}{k+1} = \binom{n}{k+1} + \binom{n}{k}$ without factorials). Specifically:
+\begin{align*}
+  L(L - 1)\binom{L - 2}{s - 2} &= L \cdot (s - 1)\binom{L - 1}{s - 1} = s(s - 1)\binom{L}{s}, \\
+  L(L - 1)\binom{L - 2}{s} &= L \cdot (L - 1 - s)\binom{L - 1}{s} = (L - s)(L - s - 1)\binom{L}{s}, \\
+  L(L - 1)\binom{L - 2}{s - 1} &= L \cdot (L - s)\binom{L - 1}{s - 1} = s(L - s)\binom{L}{s},
+\end{align*}
+with the edge cases $s \in \{0, 1, L - 1, L\}$ matching zero identically on both sides.
+\end{proof}
+
+\begin{lemma}[Exact Off-Diagonal Sign Correlation Sum]\label{lem:off-diag}
+For every $L \ge 2$, $0 \le s \le L$, and any two distinct wire indices $\ell \ne \ell' \in \{1, \dots, L\}$,
+\begin{equation}\label{eq:off-diag}
+  L(L - 1)\sum_{S \in \binom{[L]}{s}} M_{S,\ell}\, M_{S,\ell'}
+  \;=\;
+  \binom{L}{s}\bigl((L - 2s)^2 - L\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Partition $\binom{[L]}{s}$ according to membership of the distinct pair $\{\ell, \ell'\}$:
+\begin{itemize}[leftmargin=1.5em]
+  \item Both $\ell, \ell' \in S$ ($M_{S,\ell} M_{S,\ell'} = (-1)(-1) = +1$): exactly $\binom{L - 2}{s - 2}$ subsets.
+  \item Neither $\ell, \ell' \in S$ ($M_{S,\ell} M_{S,\ell'} = (+1)(+1) = +1$): exactly $\binom{L - 2}{s}$ subsets.
+  \item Exactly one of $\ell, \ell'$ lies in $S$ ($M_{S,\ell} M_{S,\ell'} = -1$): exactly $2\binom{L - 2}{s - 1}$ subsets.
+\end{itemize}
+Therefore,
+\[
+  \sum_{S \in \binom{[L]}{s}} M_{S,\ell}\, M_{S,\ell'}
+  \;=\;
+  \binom{L - 2}{s - 2} + \binom{L - 2}{s} - 2\binom{L - 2}{s - 1}.
+\]
+Multiplying both sides by $L(L - 1)$ and applying Lemma~\ref{lem:double-absorption} gives
+\begin{align*}
+  L(L - 1)\sum_{S \in \binom{[L]}{s}} M_{S,\ell}\, M_{S,\ell'}
+  &= \binom{L}{s}\Bigl[s(s - 1) + (L - s)(L - s - 1) - 2s(L - s)\Bigr] \\
+  &= \binom{L}{s}\Bigl[\bigl(s^2 - 2s(L - s) + (L - s)^2\bigr) - \bigl(s + (L - s)\bigr)\Bigr] \\
+  &= \binom{L}{s}\bigl((L - 2s)^2 - L\bigr). \qedhere
+\end{align*}
+\end{proof}
+
+\begin{remark}[Spectral meaning in the Johnson scheme]
+Lemma~\ref{lem:off-diag} identifies the $L \times L$ Gram matrix $M^\top M$ of the Johnson cut matrix $M \in \{\pm 1\}^{\binom{L}{s} \times L}$ explicitly:
+\begin{equation}\label{eq:cut-gram}
+  M^\top M
+  \;=\;
+  \binom{L}{s}\left[\frac{4s(L - s)}{L - 1}\, I_L \;+\; \frac{(L - 2s)^2 - L}{L(L - 1)}\, J_L\right],
+\end{equation}
+where $J_L = \mathbf{1}\mathbf{1}^\top$ is the all-ones matrix. Because $I_L$ and $J_L$ commute, the spectrum of $M^\top M$ consists of exactly two eigenspaces:
+\begin{itemize}[leftmargin=1.5em]
+  \item the $1$-dimensional span of $\mathbf{1}$, with eigenvalue $\lambda_{\parallel} = \binom{L}{s}(L - 2s)^2$;
+  \item the $(L - 1)$-dimensional hyperplane $\mathbf{1}^\perp$, with eigenvalue $\lambda_{\perp} = \binom{L}{s}\frac{4s(L - s)}{L - 1}$.
+\end{itemize}
+The sign of $\lambda_{\parallel} - \lambda_{\perp} = \binom{L}{s}\frac{L}{L - 1}\bigl((L - 2s)^2 - L\bigr)$ is literally the sign of $\Delta(L, s)$!
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact-identity}]
+For every subset $S \in \binom{[L]}{s}$, expanding the squared Euclidean norm yields
+\[
+  \norm{v_S(P)}_2^2 \;=\; \sum_{\ell=1}^L \sum_{\ell'=1}^L M_{S,\ell} M_{S,\ell'}\, \ip{p_\ell}{p_{\ell'}}.
+\]
+Multiplying by $L(L - 1)$ and interchanging the finite sums over $S$ and $(\ell, \ell')$, we separate diagonal terms ($\ell = \ell'$, where $M_{S,\ell}^2 = 1$ and $\ip{p_\ell}{p_\ell} = \norm{p_\ell}_2^2 = 1$) from off-diagonal terms ($\ell \ne \ell'$). Writing $\Delta = (L - 2s)^2 - L$ and applying Lemma~\ref{lem:off-diag}, we obtain
+\begin{align*}
+  L(L - 1)\sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2
+  &= \sum_{\ell=1}^L \sum_{\ell'=1}^L \left(L(L - 1)\sum_{S \in \binom{[L]}{s}} M_{S,\ell} M_{S,\ell'}\right)\ip{p_\ell}{p_{\ell'}} \\
+  &= \binom{L}{s}\sum_{\ell=1}^L \sum_{\ell'=1}^L \Bigl(\Delta\, \ip{p_\ell}{p_{\ell'}} + \mathbf{1}_{\ell = \ell'}\bigl(L(L - 1) - \Delta\bigr)\Bigr) \\
+  &= \binom{L}{s}\Bigl[\Delta \sum_{\ell,\ell'=1}^L \ip{p_\ell}{p_{\ell'}} + L\bigl(L(L - 1) - \Delta\bigr)\Bigr].
+\end{align*}
+Now observe that $\sum_{\ell,\ell'=1}^L \ip{p_\ell}{p_{\ell'}} = \norm{\sum_{\ell=1}^L p_\ell}_2^2 = \norm{\Sigma}_2^2$, while
+\[
+  L(L - 1) - \Delta \;=\; L^2 - L - \bigl((L - 2s)^2 - L\bigr) \;=\; L^2 - (L - 2s)^2 \;=\; 4s(L - s).
+\]
+Substituting these two identities yields \eqref{eq:johnson-master}.
+\end{proof}
+
+\section{The Three-Regime Phase Transition and Regular \texorpdfstring{$(L-1)$}{(L-1)}-Simplex Geometry}
+
+We now prove all three regimes of Theorem~\ref{thm:three-regimes} directly from Theorem~\ref{thm:exact-identity}.
+
+\subsection{Subcritical balanced band (\texorpdfstring{$(L - 2s)^2 < L$}{(L-2s)^2 < L}): Regular \texorpdfstring{$(L-1)$}{(L-1)}-simplex optimality}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three-regimes}\textup{(i)}]
+Since $\Delta = (L - 2s)^2 - L \le 0$ and $\norm{\Sigma}_2^2 \ge 0$, we have $\Delta \norm{\Sigma}_2^2 \le 0$ in \eqref{eq:johnson-master}. Dividing both sides by the positive integer $L(L - 1) > 0$ immediately gives
+\[
+  \sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2
+  \;\le\;
+  \binom{L}{s}\,\frac{4 L s(L - s)}{L(L - 1)}
+  \;=\;
+  \binom{L}{s}\,\frac{4s(L - s)}{L - 1},
+\]
+with equality (when $\Delta < 0$) if and only if $\norm{\Sigma}_2^2 = 0$, i.e., $\Sigma = 0$.
+
+To construct an explicit universal maximizer attaining this bound \emph{simultaneously on every cut} $S \in \binom{[L]}{s}$, embed the centered regular $(L - 1)$-simplex into $\R^L$ via \eqref{eq:simplex-def}:
+\[
+  (p_\ell^{\mathrm{simp}})_j \;=\; \frac{L\,\delta_{j,\ell} - 1}{\sqrt{L(L - 1)}}, \qquad 1 \le \ell, j \le L.
+\]
+We verify all four geometric properties directly by coordinate arithmetic:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Unit norm:} For every $\ell \in \{1, \dots, L\}$,
+  \[
+    \norm{p_\ell^{\mathrm{simp}}}_2^2
+    \;=\; \frac{(L - 1)^2 + (L - 1)(-1)^2}{L(L - 1)}
+    \;=\; \frac{L(L - 1)}{L(L - 1)}
+    \;=\; 1.
+  \]
+  \item \emph{Zero centroid:} For every coordinate $j \in \{1, \dots, L\}$,
+  \[
+    \Sigma_j^{\mathrm{simp}} \;=\; \sum_{\ell=1}^L (p_\ell^{\mathrm{simp}})_j \;=\; \frac{(L - 1) + (L - 1)(-1)}{\sqrt{L(L - 1)}} \;=\; 0.
+  \]
+  \item \emph{Uniform bank coordinates:} Fix any subset $S \in \binom{[L]}{s}$. For each coordinate $j \in \{1, \dots, L\}$, since $\sum_{\ell=1}^L M_{S,\ell} = (L - s) - s = L - 2s$, we compute
+  \begin{align*}
+    \bigl(v_S(P^{\mathrm{simp}})\bigr)_j
+    &= \sum_{\ell=1}^L M_{S,\ell}\,\frac{L\,\delta_{j,\ell} - 1}{\sqrt{L(L - 1)}}
+    \;=\; \frac{L\, M_{S,j} - (L - 2s)}{\sqrt{L(L - 1)}} \\
+    &=
+    \begin{cases}
+      \dfrac{-2(L - s)}{\sqrt{L(L - 1)}}, & j \in S \quad (M_{S,j} = -1), \\[10pt]
+      \dfrac{+2s}{\sqrt{L(L - 1)}}, & j \notin S \quad (M_{S,j} = +1).
+    \end{cases}
+  \end{align*}
+  \item \emph{Exact uniform squared norm:} Summing the squares across the $s$ coordinates $j \in S$ and the $L - s$ coordinates $j \notin S$ yields
+  \[
+    \norm{v_S(P^{\mathrm{simp}})}_2^2
+    \;=\; \frac{s \cdot 4(L - s)^2 + (L - s) \cdot 4s^2}{L(L - 1)}
+    \;=\; \frac{4s(L - s)\bigl((L - s) + s\bigr)}{L(L - 1)}
+    \;=\; \frac{4s(L - s)}{L - 1}.
+  \]
+\end{enumerate}
+Note that the $(L - 1)$-simplex lies inside the hyperplane $\{x \in \R^L : \sum_{j=1}^L x_j = 0\} \cong \R^{L-1}$, so its intrinsic ambient dimension is $L - 1$.
+\end{proof}
+
+\subsection{Critical invariance line (\texorpdfstring{$(L - 2s)^2 = L$}{(L-2s)^2 = L}): Universal Hilbert-space invariance}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three-regimes}\textup{(ii)}]
+When $(L - 2s)^2 = L$, the coefficient $\Delta = (L - 2s)^2 - L$ of $\norm{\Sigma}_2^2$ in \eqref{eq:johnson-master} vanishes identically! Furthermore,
+\[
+  4s(L - s) \;=\; L^2 - (L - 2s)^2 \;=\; L^2 - L \;=\; L(L - 1).
+\]
+Hence \eqref{eq:johnson-master} collapses to
+\[
+  L(L - 1)\sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2 \;=\; \binom{L}{s} L^2 (L - 1).
+\]
+Cancelling $L(L - 1) > 0$ gives $\sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2 = \binom{L}{s} L$ for \emph{every} antipodal unit-sphere placement $P \in (S^{D-1})^L$ in \emph{every} dimension $D \ge 1$.
+
+To verify that this critical line is infinite, let $t \ge 2$ be any integer and set $L = t^2$, $s = t(t - 1)/2$ (note that $t(t - 1)$ is always even). Then $L - 2s = t^2 - t(t - 1) = t$, so $(L - 2s)^2 = t^2 = L$. On this line, both $P^{\mathrm{simp}}$ (by \eqref{eq:simplex-exact}) and the $1\text{D}$ collinear placement $p_1 = \dots = p_L = 1$ (for which $|v_S| = |L - 2s| = t$) achieve the exact same uniform norm $\norm{v_S}_2 = t = \sqrt{L}$ on all $\binom{t^2}{t(t-1)/2}$ banks.
+\end{proof}
+
+\begin{remark}[Tight-frame interpretation of the critical line]
+By \eqref{eq:cut-gram}, $\Delta(L, s) = 0$ is the exact algebraic condition under which $M^\top M = \binom{L}{s} I_L$---meaning the columns of the Johnson cut matrix $M$ are pairwise orthogonal in $\R^{\binom{L}{s}}$, and its rows form an equal-norm Parseval-scaled \emph{tight frame} in $\R^L$. For instance, at $(L, s) = (4, 1)$, the $4$ cuts of weight~$1$ are simply the rows of the $4 \times 4$ Hadamard matrix $J_4 - 2I_4$, which is orthogonal; at $(L, s) = (9, 3)$, the $\binom{9}{3} = 84$ weight-$3$ cuts in $\R^9$ are heavily overcomplete yet satisfy $M^\top M = 84 I_9$, forcing $\sum_{|S|=3} \norm{v_S(P)}_2^2 = 84 \cdot 9 = 756$ identically for every unit-sphere placement $P$ in every Hilbert space!
+\end{remark}
+
+\subsection{Supercritical imbalanced band (\texorpdfstring{$(L - 2s)^2 > L$}{(L-2s)^2 > L}): Global collapse to 1D}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three-regimes}\textup{(iii)}]
+First, for any $P \in (S^{D-1})^L$, the Cauchy--Schwarz inequality gives $\ip{p_\ell}{p_{\ell'}} \le \norm{p_\ell}_2 \norm{p_{\ell'}}_2 = 1$ (since $2(1 - \ip{p_\ell}{p_{\ell'}}) = \norm{p_\ell - p_{\ell'}}_2^2 \ge 0$), whence
+\begin{equation}\label{eq:centroid-max}
+  \norm{\Sigma}_2^2 \;=\; \sum_{\ell=1}^L \sum_{\ell'=1}^L \ip{p_\ell}{p_{\ell'}} \;\le\; L^2.
+\end{equation}
+Since $\Delta = (L - 2s)^2 - L \ge 0$, substituting \eqref{eq:centroid-max} into \eqref{eq:johnson-master} gives
+\begin{align*}
+  L(L - 1)\sum_{S \in \binom{[L]}{s}} \norm{v_S(P)}_2^2
+  &\le \binom{L}{s}\Bigl[4 L s(L - s) + \bigl((L - 2s)^2 - L\bigr)L^2\Bigr] \\
+  &= \binom{L}{s}\Bigl[L\bigl(L^2 - (L - 2s)^2\bigr) + L^2(L - 2s)^2 - L^3\Bigr] \\
+  &= \binom{L}{s}\, L(L - 1)\,(L - 2s)^2.
+\end{align*}
+Dividing by $L(L - 1) > 0$ proves \eqref{eq:supercritical}. Finally, for the $1$-dimensional collinear placement $p_1 = \dots = p_L = 1 \in \R^1$, every cut $S \in \binom{[L]}{s}$ evaluates to $v_S = (L - s) - s = L - 2s$, attaining $|v_S|^2 = (L - 2s)^2$ uniformly on every bank.
+\end{proof}
+
+\section{Unbounded \texorpdfstring{$\Theta(\sqrt{L})$}{Theta(sqrt(L))} Separation, Exponential-Bank Impossibility, and Open Problems}
+
+While Theorem~\ref{thm:three-regimes}(i) already shows that the centered regular $(L - 1)$-simplex beats the collinear $1\text{D}$ placement in the subcritical regime, a natural question arises: could a \emph{cleverly chosen non-collinear $1$-dimensional placement} $p \in \{\pm 1\}^L$ (with mixed $+1$ and $-1$ signs) still achieve a large minimum bank norm $\min_S |v_S(p)|$? Theorem~\ref{thm:separation} proves that the answer is a resounding \emph{no} for balanced half-cuts: every $1\text{D}$ placement is trapped below the constant ceiling~$2$, independent of~$L$!
+
+\begin{proof}[Proof of Theorem~\ref{thm:separation}]
+Fix any $q \ge 1$ ($L = 2q$, $s = q$) and any $1$-dimensional antipodal placement $p \in \{\pm 1\}^{2q}$. Let
+\[
+  A \;=\; \{\ell \in [2q] : p_\ell = +1\}, \qquad B \;=\; \{\ell \in [2q] : p_\ell = -1\},
+\]
+and write $a = |A|$ so that $|B| = 2q - a$. For any subset $S \subseteq [2q]$ of size $q$, let $b = |S \cap A|$ and $c = |S \cap B| = q - b$. Computing the signed sum directly gives
+\begin{align}
+  v_S(p) \;=\; \sum_{\ell=1}^{2q} M_{S,\ell}\, p_\ell
+  &= \sum_{\ell \in A \setminus S} (+1) + \sum_{\ell \in A \cap S} (-1) + \sum_{\ell \in B \setminus S} (-1) + \sum_{\ell \in B \cap S} (+1) \nonumber \\
+  &= (a - b) - b - \bigl((2q - a) - c\bigr) + c \nonumber \\
+  &= (2a - 2q) - 2b + 2(q - b) \;=\; 2a - 4b. \label{eq:1d-exact}
+\end{align}
+Now set $b = \lfloor a / 2 \rfloor$. We check feasibility of selecting $b$ indices from $A$ and $q - b$ indices from $B$:
+\begin{itemize}[leftmargin=1.5em]
+  \item Clearly $0 \le b = \lfloor a / 2 \rfloor \le a = |A|$.
+  \item Since $a \le 2q$, we have $b = \lfloor a/2 \rfloor \le q$, so $q - b \ge 0$.
+  \item Because $a \le 2b + 1$ and $2q - a \ge 0$, we must check $q - b \le 2q - a$, i.e., $a - b \le q$. Indeed, $a - \lfloor a/2 \rfloor = \lceil a/2 \rceil \le q$ since $a \le 2q$.
+\end{itemize}
+Choose $S_1 \subseteq A$ with $|S_1| = b$ and $S_2 \subseteq B$ with $|S_2| = q - b$ (constructively, take the first $b$ elements of $A$ and the first $q - b$ elements of $B$), and set $S = S_1 \sqcup S_2$. Then $|S| = b + (q - b) = q$, so $S \in \binom{[2q]}{q}$, and by \eqref{eq:1d-exact}:
+\[
+  v_S(p) \;=\; 2a - 4\lfloor a / 2 \rfloor \;=\;
+  \begin{cases}
+    0, & \text{if $a$ is even}, \\
+    2, & \text{if $a$ is odd}.
+  \end{cases}
+\]
+In both cases, $|v_S(p)| \le 2$, proving \eqref{eq:1d-ceiling}.
+
+On the other hand, by Theorem~\ref{thm:three-regimes}(i) with $L = 2q$ and $s = q$, the regular $(2q - 1)$-simplex $P^{\mathrm{simp}} \in (S^{2q-1})^{2q}$ satisfies, for \emph{every} $S \in \binom{[2q]}{q}$ simultaneously,
+\[
+  \norm{v_S(P^{\mathrm{simp}})}_2^2 \;=\; \frac{4q^2}{2q - 1} \;>\; \frac{4q^2 - 2q}{2q - 1} \;=\; 2q \;=\; L,
+\]
+since $2q(2q - 1) = 4q^2 - 2q < 4q^2$ for every $q \ge 1$. Taking square roots gives $\norm{v_S(P^{\mathrm{simp}})}_2 > \sqrt{L}$ on all $\binom{2q}{q}$ cuts simultaneously.
+\end{proof}
+
+\begin{remark}[Why the $1\text{D}$ ceiling of $2$ is sharp]
+When $a = |\{\ell : p_\ell = +1\}|$ is odd, \eqref{eq:1d-exact} shows that $v_S(p) = 2a - 4b \equiv 2 \pmod{4}$ for \emph{every} $q$-subset $S$, so $|v_S(p)| \ge 2$ for every balanced cut! Thus $\max_{p \in \{\pm 1\}^{2q}} \min_{S \in \binom{[2q]}{q}} |v_S(p)| = 2$ is \emph{exact} for every $q \ge 1$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:atg-impossibility}]
+For any collection $\mathcal{F} = \{S_1, \dots, S_m\} \subseteq \binom{[L]}{s}$, Theorem~\ref{thm:three-regimes}(i) constructs $P^{\mathrm{simp}} \in (S^{L-1})^L \subset \R^L$ with $\norm{p_\ell^{\mathrm{simp}}}_2 = 1$ for all $\ell$ and $\norm{v_{S_r}(P^{\mathrm{simp}})}_2 = \sqrt{4s(L - s)/(L - 1)} > \rho_r$ for every $r \in \{1, \dots, m\}$. Applying the Antipodal Elliptope Theorem \cite[Theorem~1.1]{liyunyi2026elliptope} with $w_\ell = 1$, $M_{r,\ell} = M_{S_r,\ell}$, and $D = L$ directly yields both \textup{(i)} exact $m$-bank impossibility over every field $\F$ and \textup{(ii)} fixed-modulus ATG Frobenius error convergence $\liminf_{n \to \infty} \norm{L}_F / \norm{Y(n)}_F = 1$.
+\end{proof}
+
+\begin{openproblem}[Multi-Orbit Phase Diagrams and Sparse Design Dimensions]
+Two natural geometric questions arise immediately from Theorems~\ref{thm:exact-identity}--\ref{thm:separation}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{Weighted multi-orbit Johnson mixtures:} Given nonnegative weights $\alpha_0, \alpha_1, \dots, \alpha_L \ge 0$ across cut weights $s = 0, \dots, L$, the exact identity \eqref{eq:johnson-master} sums linearly to yield the mixed discriminant $\Delta_{\alpha} = \sum_{s=0}^L \alpha_s \binom{L}{s}\bigl((L - 2s)^2 - L\bigr)$ for the \emph{sum} of squared norms. However, for the \emph{minimax} threshold $\max_{P} \min_{S} \norm{v_S(P)}_2$ when distinct weights $s_1 \ne s_2$ compete simultaneously, the optimal placement need neither be centered ($\Sigma = 0$) nor collinear ($\norm{\Sigma}_2 = L$), but can interpolate continuously along a spherical cap of intermediate radius $\norm{\Sigma}_2 \in (0, L)$! Determining the exact minimax cap radius and critical thresholds for two-orbit mixtures remains open.
+  \item \textbf{Minimal ambient dimension for sparse $2$-design cut subfamilies:} The full Johnson family $\mathcal{J}(L, s)$ achieves uniform optimality in dimension $D = L - 1$. For a proper subfamily $\mathcal{F} \subset \binom{[L]}{s}$ forming a balanced incomplete block design (or $t$-design), can the subcritical simplex optimum $\sqrt{4s(L-s)/(L-1)}$ be achieved in a strictly smaller ambient dimension $D \ll L - 1$?
+\end{enumerate}
+\end{openproblem}
+
+\section{Zero-Dependency Lean 4 Formalization and Axiom Audit}
+
+Every theorem and intermediate lemma in this paper has been formally verified in pure zero-dependency Lean~4 (\texttt{leanprover/lean4:v4.33.1}, without Mathlib) in the module \texttt{ATG/JohnsonPhaseTransition.lean}, importing only the abstract ordered square-root field and elliptope framework from \texttt{ATG/ElliptopeCrossing.lean}. The formalization uses an executable recursive enumerator \texttt{subsetsOfSize L s} for $\binom{[L]}{s}$, proves exact combinatorial coordinate counts and double-absorption identities inductively, establishes the universal Hilbert-space identity over an arbitrary \texttt{OrderedSqrtField F}, explicitly constructs the regular $(L-1)$-simplex in $\R^L$ and the balanced $1\text{D}$ half-cut witness via \texttt{selectFirstK}, and links directly to \texttt{ATG.Elliptope}.
+
+Table~\ref{tab:lean-audit} records the exhaustive \texttt{\#print axioms} audit output from \texttt{lake build \&\& lake env lean Check.lean} (11/11 build jobs passing with zero errors, zero warnings, zero \texttt{sorryAx}, and zero custom axioms, bringing the repository total to $58$ audited theorems).
+
+\begin{table}[htbp]
+\centering
+\caption{Exhaustive Lean~4 axiom audit for the $13$ exported theorems in \texttt{ATG/\allowbreak JohnsonPhaseTransition.lean} (\texttt{namespace ATG.Johnson}).}
+\label{tab:lean-audit}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lean~4 Theorem Identifier & Mathematical Result & Standard Axioms \\
+\midrule
+\texttt{johnson\_double\_absorption} & Lemma~\ref{lem:double-absorption} (3 identities) & \texttt{propext, Quot.sound} \\
+\texttt{subsetsOfSize\_length} & $|\text{\texttt{subsetsOfSize}}\, L\, s| = \binom{L}{s}$ & \texttt{propext} \\
+\texttt{count\_pair\_coords} & Pairwise $(\ell,\ell')$ counts in $\binom{[L]}{s}$ & \texttt{propext, Quot.sound} \\
+\texttt{johnson\_off\_diag\_sum} & Lemma~\ref{lem:off-diag} (correlation sum) & \texttt{propext, Quot.sound} \\
+\texttt{johnson\_exact\_hilbert\_identity} & Thm.~\ref{thm:exact-identity} (universal identity) & \texttt{propext, Quot.sound} \\
+\texttt{johnson\_subcritical\_optimality} & Thm.~\ref{thm:three-regimes}(i) (upper bound) & \texttt{propext, Quot.sound} \\
+\texttt{regular\_simplex\_exact\_bank\_norm} & Thm.~\ref{thm:three-regimes}(i) ($(L-1)$-simplex) & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{johnson\_critical\_invariance} & Thm.~\ref{thm:three-regimes}(ii) (line $L=t^2$) & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{johnson\_supercritical\_1d\_collapse} & Thm.~\ref{thm:three-regimes}(iii) ($1\text{D}$ collapse) & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{collinear\_1d\_exact\_bank\_norm} & Thm.~\ref{thm:three-regimes}(iii) (1D witness) & \texttt{propext, Quot.sound} \\
+\texttt{balanced\_halfcut\_1d\_universal\_ceiling} & Thm.~\ref{thm:separation}(i) ($1\text{D} \le 2$) & \texttt{propext, Quot.sound} \\
+\texttt{balanced\_halfcut\_simplex\_exceeds\_sqrtL} & Thm.~\ref{thm:separation}(ii) ($\frac{4q^2}{2q-1} > 2q$) & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{johnson\_simplex\_elliptope\_impossibility} & Thm.~\ref{thm:atg-impossibility} (ATG link) & \texttt{propext, Classical.choice, Quot.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All source code, proof scripts, and compiled PDFs are publicly archived at \url{https://github.com/earthking11/aimath} and can be independently verified from scratch with \texttt{lake build \&\& lake env lean Check.lean}.
+
+\begin{thebibliography}{9}
+
+\bibitem{bannai1984}
+E.~Bannai and T.~Ito,
+\emph{Algebraic Combinatorics I: Association Schemes},
+Benjamin/Cummings, Menlo Park, CA, 1984.
+
+\bibitem{delsarte1973}
+P.~Delsarte,
+\emph{An algebraic approach to the association schemes of coding theory},
+Philips Research Reports Supplements, No.~10 (1973).
+
+\bibitem{feng2026}
+T.~Feng,
+\emph{Arithmetic Tensor Geometry and the Asymptotic Spectrum of Tensors},
+arXiv:2612.21913 (2026).
+
+\bibitem{liyunyi2026hypercube}
+liyunyi,
+\emph{The $k$-Dimensional Hypercube Antipodal Crossing Theorem in Euclidean and Arithmetic Tensor Geometry},
+Zenodo preprint, \href{https://doi.org/10.5281/zenodo.25311870}{doi:10.5281/zenodo.25311870} (2026).
+
+\bibitem{liyunyi2026elliptope}
+liyunyi,
+\emph{The Antipodal Elliptope Theorem: Semidefinite Geometry, Walsh--Hadamard Optimality, and Exact Thresholds for Arbitrary $m$-Way Competing Tensor Factorizations},
+Zenodo preprint, \href{https://doi.org/10.5281/zenodo.25313109}{doi:10.5281/zenodo.25313109} (2026).
+
+\bibitem{openai_euc}
+OpenAI,
+\emph{Euclidean Tensor Geometry: Hilbert-Space Embeddings of the Asymptotic Spectrum of Tensors},
+Technical Report (2026).
+
+\bibitem{openai_atg}
+OpenAI,
+\emph{Arithmetic Tensor Geometry: Modular Spectral Flats and Tensor-Power Amplification},
+Technical Report (2026).
+
+\end{thebibliography}
+
+\end{document}
