@@ -6,15 +6,53 @@
 [![DOI Elliptope](https://zenodo.org/badge/DOI/10.5281/zenodo.25313109.svg)](https://doi.org/10.5281/zenodo.25313109)
 [![DOI Hypercube](https://zenodo.org/badge/DOI/10.5281/zenodo.25311870.svg)](https://doi.org/10.5281/zenodo.25311870)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blue.svg)](https://lean-lang.org/)
-[![Axioms](https://img.shields.io/badge/Axioms-58%20Theorems%20Core%20Only-brightgreen.svg)](Check.lean)
-[![Paper I](https://img.shields.io/badge/Paper%20I-Johnson%20Phase%20Transition%20PDF-teal.svg)](paper/johnson_phase_transition.pdf)
+[![Axioms](https://img.shields.io/badge/Axioms-74%20Theorems%20Core%20Only-brightgreen.svg)](Check.lean)
+[![Paper IV (Latest)](https://img.shields.io/badge/Paper%20IV-Dimension%20Collapse%20%26%202--Designs%20PDF-indigo.svg)](paper/dimension_collapse_and_designs.pdf)
+[![Paper III](https://img.shields.io/badge/Paper%20III-Johnson%20Phase%20Transition%20PDF-teal.svg)](paper/johnson_phase_transition.pdf)
 [![Paper II](https://img.shields.io/badge/Paper%20II-Antipodal%20Elliptope%20PDF-purple.svg)](paper/elliptope_crossing.pdf)
-[![Paper III](https://img.shields.io/badge/Paper%20III-Hypercube%20Crossing%20PDF-red.svg)](paper/hypercube_crossing.pdf)
-[![Paper IV](https://img.shields.io/badge/Paper%20IV-Effective%20ABC%20PDF-orange.svg)](paper/paper.pdf)
+[![Paper I](https://img.shields.io/badge/Paper%20I-Hypercube%20Crossing%20PDF-red.svg)](paper/hypercube_crossing.pdf)
+[![Appendix](https://img.shields.io/badge/Appendix-Effective%20ABC%20PDF-orange.svg)](paper/paper.pdf)
 
 ---
 
-## 一、最新原创研究（Paper I）：Johnson 方案精确三相变定理与无界 $\Theta(\sqrt{L})$ 维数分离（Zenodo DOI `10.5281/zenodo.25317851`）
+## 一、最新原创研究（Paper IV）：普适维数坍缩、加权 $2$-分支完备分类、半正定对偶与 Bent 函数 $2$-设计压缩定理
+
+> **100% 无条件原创定理（零 `abc`/ERH/Schanuel 依赖）**：在任意加权切分系统 $(L, m, w, M)$ 上一次性解决四个核心结构公开问题——证明任意维希尔伯特空间最优配置恒可精确坍缩至 $D \le \min(m, L)$ 维；给出任意 $L$ 线束加权 $2$-分支系统的精确充要闭式阈值区域；建立 Delorme–Poljak 半正定对偶与对称 $(L, s, \lambda)$-BIBD 线性压缩恒等式并证明 Fano 平面 $PG(2, 2)$ 是唯一亚临界有限射影平面；构造无穷 Sylvester–Hadamard $2$-设计族并用 Maiorana–McFarland Bent 特征向量确立 $1\text{D}$ 精确极小极大阈值 $2^m - 1$，揭示“指数 Johnson 方案无界 $\Theta(\sqrt{L})$ 乘法分离 vs. 线性 $2$-设计精确加性缺口 $1$”的深刻几何二分现象。
+
+- 📄 **独立学术论文 PDF（作者：`liyunyi`，14 页 AMS 排版）**：[`paper/dimension_collapse_and_designs.pdf`](paper/dimension_collapse_and_designs.pdf)（源码见 [`paper/dimension_collapse_and_designs.tex`](paper/dimension_collapse_and_designs.tex)）
+- 💻 **Lean 4 形式化源码**：[`ATG/DimensionCollapseAndDesigns.lean`](ATG/DimensionCollapseAndDesigns.lean)（3,158 行零依赖纯 Lean 4，16 条新核心定理，全量通过内核公理审计）
+
+### 核心数学突破
+
+1. **普适精确维数坍缩定理（$D \le \min(m, L)$，Theorems 1.1 & 2.4–2.6）**：
+   - 对**任意**非负加权切分系统 $(L, m, w, M)$ 与**任意维**希尔伯特空间单位球面配置 $P \in (S^{D-1})^L$，通过完全构造性的 Gram–Schmidt 下三角正交化、下三角正对角前代求解与二次球面射线抬升，显式构造出 $\tilde{P} \in (S^{\min(m,L)-1})^L$，使得**全部 $m$ 路切分范数同时满足** $\|\tilde{v}_r\|_2 \ge \|v_r\|_2$（直接回答 Feng `arXiv:2612.21913` §20.1 的环境维数问题）。
+2. **任意 $L$ 线束加权 $2$-分支系统完备充要分类（Theorems 1.2 & 3.1–3.2）**：
+   - 将 $L$ 条线束按 $(M_{1,\ell}, M_{2,\ell}) \in \{-1, 0, +1\}^2$ 划分为同号共享 $W_{++}$、异号共享 $W_{+-}$、分支 $1$ 私有 $W_{10}$、分支 $2$ 私有 $W_{01}$ 四类权重和，证明任意维希尔伯特空间存在配置满足 $\|v_1\|_2 > \rho_1$ 且 $\|v_2\|_2 > \rho_2$，**当且仅当**存在二维单位圆配置 $P \in (S^1)^L$，**当且仅当**
+     $$\rho_1 < W_{++} + W_{+-} + W_{10},\quad \rho_2 < W_{++} + W_{+-} + W_{01},\quad (\rho_1 - W_{10})_+^2 + (\rho_2 - W_{01})_+^2 < 2(W_{++}^2 + W_{+-}^2).$$
+3. **Delorme–Poljak 半正定对偶、对称 BIBD 线性压缩与 Fano 平面唯一性（Theorems 1.3 & 4.1–4.4）**：
+   - 建立普适对角半正定对偶证书定理；证明任意对称 $(L, s, \lambda)$-BIBD（仅需 $m = L$ 条**线性数量**竞争切分）满足与指数级 Johnson 方案完全同构的精确三相变恒等式：
+     $$(L - 1)\sum_{r=1}^L \|v_r(P)\|_2^2 = 4Ls(L - s) + \bigl((L - 2s)^2 - L\bigr)\|\Sigma\|_2^2.$$
+   - 对所有有限射影平面 $PG(2, q)$（$q \ge 2$），判别式精确分解为 $\Delta = q(q + 1)(q^2 - 3q + 1)$，严格证明 **Fano 平面 $PG(2, 2)$（$L = 7, s = 3$）是全体射影平面中唯一的亚临界平面**（$1\text{D}$ 上限 $1$ vs. 正 $6$-单纯形全局最优 $2\sqrt{2}$），一切 $q \ge 3$ 的射影平面皆坍缩回 $1\text{D}$。
+4. **无穷 Sylvester–Hadamard $2$-设计压缩与 Maiorana–McFarland Bent 函数精确 $1\text{D}$ 阈值（Theorems 1.4 & 5.1–5.4）**：
+   - 删除 $H_{2^k}$ 第 $0$ 行与第 $0$ 列得到无穷 $m = L = 2^k - 1$ 对称 $2$-设计族 $S_k$，恒满足 $\sum_{r=1}^{2^k-1} \|v_r(P)\|_2^2 + \|\Sigma\|_2^2 = 2^k(2^k - 1)$，正 $(2^k - 2)$-单纯形一致达到 $\|v_r\|_2 = 2^{k/2} = \sqrt{L + 1}$。
+   - 对一切偶数 $k = 2m \ge 2$，归纳证明 Kronecker 幂 Bent 向量 $(1, 1, 1, -1)^{\otimes m}$ 是 $H_{4^m}$ 对应特征值 $+2^m$ 的精确特征向量，进而确立精确 $1\text{D}$ 极小极大阈值：
+     $$\max_{p \in \{\pm 1\}^{4^m - 1}} \min_{1 \le r \le 4^m - 1} |v_r(p)| = 2^m - 1 \quad\text{vs.}\quad \text{希尔伯特全局最优 } 2^m$$
+     （即**精确加性缺口 $1$**，与指数级 Johnson 方案的无界 $\Theta(\sqrt{L})$ 乘法分离形成尖锐对比）。
+
+| 论文结论 | Lean 4 定理名（`ATG.Universal.*`） | 依赖公理（`#print axioms`） |
+| :--- | :--- | :--- |
+| 构造性 Gram–Schmidt / 前代求解 / 球面射线抬升（Lemmas 2.1–2.3） | `gram_schmidt_triangular` / `triangular_forward_solve` / `sphere_ray_lift` | 标准内核公理 |
+| 普适维数坍缩 $D \le m$、$D \le L$、$D \le \min(m, L)$（Theorems 2.4–2.6） | `universal_dimension_collapse_to_m` / `_to_L` / `_min_m_L` | `[propext, Classical.choice, Quot.sound]` |
+| 加权 $2$-分支系统希尔伯特必要性与 $S^1$ 充分性（Theorems 3.1–3.2） | `two_bank_hilbert_necessity` / `two_bank_planar_sufficiency` | `[propext, Classical.choice, Quot.sound]` |
+| Delorme–Poljak 半正定对偶证书（Theorem 4.1） | `delorme_poljak_sdp_duality` | `[propext, Quot.sound]` |
+| 对称 $(L, s, \lambda)$-BIBD 精确希尔伯特恒等式（Theorem 4.2） | `symmetric_bibd_exact_hilbert_identity` | `[propext, Quot.sound]` |
+| Fano 平面 $PG(2, 2)$ 唯一亚临界性与 $1\text{D}$ vs. $6$-单纯形分离（Theorems 4.3–4.4） | `fano_plane_unique_subcritical_projective_plane`<br>`fano_plane_1d_ceiling_vs_simplex` | `[propext, Quot.sound]`<br>`[propext, Classical.choice, Quot.sound]` |
+| 无穷 Sylvester $2$-设计恒等式与单纯形达成（Theorems 5.1–5.2） | `sylvester_design_exact_hilbert_identity`<br>`sylvester_design_simplex_exact_norm` | `[propext, Quot.sound]`<br>`[propext, Classical.choice, Quot.sound]` |
+| Maiorana–McFarland Bent 特征向量与精确 $1\text{D}$ 阈值 $2^m - 1$（Theorems 5.3–5.4） | `maiorana_mcfarland_bent_eigenvector`<br>`sylvester_design_bent_exact_threshold` | `[propext, Quot.sound]`<br>`[propext, Classical.choice, Quot.sound]` |
+
+---
+
+## 二、原创研究（Paper III）：Johnson 方案精确三相变定理与无界 $\Theta(\sqrt{L})$ 维数分离（Zenodo DOI `10.5281/zenodo.25317851`）
 
 > **彻底攻克一般非正交常权切分族 $\mathcal{J}(L, s)$（全部 $m = \binom{L}{s}$ 路竞争分支）的任意维希尔伯特空间全局最优配置问题**：将此前孤立的 $L=3, s=1$ 维数跃迁推广至全体整数参数平面 $(L \ge 2, 0 \le s \le L)$，建立精确的普适希尔伯特能量恒等式、完整的三相变几何相图（亚临界正单纯形带 / 临界紧框架不变线 / 超临界 1 维坍缩带），并在平衡半切分 $L = 2q, s = q$ 上证明高维与 1 维之间存在**无界 $\Theta(\sqrt{L})$ 倍**维数分离。
 
@@ -48,7 +86,7 @@
 
 ---
 
-## 二、原创研究（Paper II）：对径椭圆体定理、Bessel–Parseval 全局最优性与指数级 Walsh–Hadamard 竞争分支（Zenodo DOI `10.5281/zenodo.25313109`）
+## 三、原创研究（Paper II）：对径椭圆体定理、Bessel–Parseval 全局最优性与指数级 Walsh–Hadamard 竞争分支（Zenodo DOI `10.5281/zenodo.25313109`）
 
 > **零 `abc` 黑盒，直接回答 Feng (`arXiv:2612.21913`, §20.1) 的“多路竞争分支最优几何配置”公开问题**。在更一般的加权图匹配与任意 $m$ 路切分矩阵 $M \in \{-1, 0, +1\}^{m \times L}$ 上，将 OpenAI 欧氏/算术张量几何与半正定椭圆体 $\mathcal{E}_L = \{G \succeq 0 : G_{\ell\ell} = 1\}$ 直接对接，不仅给出普遍的多项式不可分解下界，还证明了任意维希尔伯特空间下的**精确全局最优性**与**严格维数跃迁**。
 
@@ -80,7 +118,7 @@
 
 ---
 
-## 三、原创研究（Paper III）：高维超立方体对径交叉定理（Zenodo DOI `10.5281/zenodo.25311870`）
+## 四、原创研究（Paper I）：高维超立方体对径交叉定理（Zenodo DOI `10.5281/zenodo.25311870`）
 
 > **零 `abc` 黑盒**：本部分完全不使用 `EffectiveABC` 猜想，而是**直接深入调用 OpenAI 欧氏/算术张量几何的内部核心机制**——$\mathbb{R}^k$ 空间张量定价（Euclidean tensor prices）、$2k$ 个内部 Steiner 节点线束收缩、超立方体高斯平均宽度闭式 $W(Q_k) = 2\sum_{r=1}^k c_r$、直和 `soft_W` 法则，以及多维 ATG 双误差稳定性与固定模张量幂放大。
 
@@ -121,7 +159,7 @@
 
 ---
 
-## 四、配套成果（Paper IV）：基于 ATG `EffectiveABC` 的四项显式丢番图推论
+## 五、配套成果：基于 ATG `EffectiveABC` 的四项显式丢番图推论
 
 本部分以纯自然数（Pure `Nat`）、零外部依赖 Lean 4，将 OpenAI 已形式化的 `EffectiveABC` 推进至四项未被 `openai/math` 覆盖的经典丢番图推论，给出完全显式封闭整数界（详见论文 [`paper/paper.pdf`](paper/paper.pdf)）。
 
@@ -136,7 +174,7 @@
 
 ---
 
-## 五、仓库结构 / Repository Layout
+## 六、仓库结构 / Repository Layout
 
 ```text
 .
@@ -144,30 +182,33 @@
 ├── lakefile.toml                # 零外部依赖纯 Lean 4 工程配置
 ├── ATG.lean                     # 顶层模块入口
 ├── ATG/
-│   ├── JohnsonPhaseTransition.lean # 【最新原创 I】Johnson 方案三相变定理、正 (L-1)-单纯形全局最优与无界 Θ(√L) 维数分离
-│   ├── ElliptopeCrossing.lean   # 【原创 II】对径椭圆体定理、Bessel–Parseval 全局最优、Walsh–Hadamard 指数级分支与 1D→2D 维数跃迁
-│   ├── HypercubeCrossing.lean   # 【原创 III】k 维超立方体对径交叉定理（内部 ATG 几何引擎）
-│   ├── Arithmetic.lean          # 1,160+ 行从零构建的纯自然数数论基础库
-│   ├── FermatCatalan.lean       # Hurwitz 间隙引理 + 有效 Fermat–Catalan
-│   ├── Pillai.lean              # 有效广义 & 经典 Pillai
-│   ├── Hall.lean                # 有效弱 Hall（无互质前提）
-│   └── NonWieferich.lean        # 有效无穷多非 Wieferich 素数
-├── Check.lean                   # 全量 58 条核心定理 #print axioms 审计脚本
+│   ├── DimensionCollapseAndDesigns.lean # 【最新原创 IV】普适维数坍缩、2-分支完备分类、SDP 对偶、对称 BIBD/Fano 唯一性与 Bent 函数 2-设计压缩
+│   ├── JohnsonPhaseTransition.lean      # 【原创 III】Johnson 方案三相变定理、正 (L-1)-单纯形全局最优与无界 Θ(√L) 维数分离
+│   ├── ElliptopeCrossing.lean           # 【原创 II】对径椭圆体定理、Bessel–Parseval 全局最优、Walsh–Hadamard 指数级分支与 1D→2D 维数跃迁
+│   ├── HypercubeCrossing.lean           # 【原创 I】k 维超立方体对径交叉定理（内部 ATG 几何引擎）
+│   ├── Arithmetic.lean                  # 1,160+ 行从零构建的纯自然数数论基础库
+│   ├── FermatCatalan.lean               # Hurwitz 间隙引理 + 有效 Fermat–Catalan
+│   ├── Pillai.lean                      # 有效广义 & 经典 Pillai
+│   ├── Hall.lean                        # 有效弱 Hall（无互质前提）
+│   └── NonWieferich.lean                # 有效无穷多非 Wieferich 素数
+├── Check.lean                           # 全量 74 条核心定理 #print axioms 审计脚本
 ├── paper/
-│   ├── johnson_phase_transition.tex # 【最新论文 I】Johnson 方案三相变定理 LaTeX 源码（作者：liyunyi）
-│   ├── johnson_phase_transition.pdf # 【最新论文 I】编译生成的 11 页 AMS 学术论文 PDF（作者：liyunyi）
-│   ├── elliptope_crossing.tex   # 【论文 II】对径椭圆体与 Walsh–Hadamard 定理 LaTeX 源码（作者：liyunyi）
-│   ├── elliptope_crossing.pdf   # 【论文 II】编译生成的 8 页 AMS 学术论文 PDF（作者：liyunyi）
-│   ├── hypercube_crossing.tex   # 【论文 III】k 维超立方体超球面交叉定理 LaTeX 源码
-│   ├── hypercube_crossing.pdf   # 【论文 III】编译生成的 AMS 学术论文 PDF
-│   ├── paper.tex                # 【论文 IV】四项有效丢番图推论 LaTeX 源码
-│   └── paper.pdf                # 【论文 IV】配套论文 PDF
-└── LICENSE                      # MIT License
+│   ├── dimension_collapse_and_designs.tex # 【最新论文 IV】维数坍缩与 2-设计压缩 LaTeX 源码（作者：liyunyi）
+│   ├── dimension_collapse_and_designs.pdf # 【最新论文 IV】编译生成的 14 页 AMS 学术论文 PDF（作者：liyunyi）
+│   ├── johnson_phase_transition.tex       # 【论文 III】Johnson 方案三相变定理 LaTeX 源码（作者：liyunyi）
+│   ├── johnson_phase_transition.pdf       # 【论文 III】编译生成的 11 页 AMS 学术论文 PDF（作者：liyunyi）
+│   ├── elliptope_crossing.tex             # 【论文 II】对径椭圆体与 Walsh–Hadamard 定理 LaTeX 源码（作者：liyunyi）
+│   ├── elliptope_crossing.pdf             # 【论文 II】编译生成的 8 页 AMS 学术论文 PDF（作者：liyunyi）
+│   ├── hypercube_crossing.tex             # 【论文 I】k 维超立方体超球面交叉定理 LaTeX 源码
+│   ├── hypercube_crossing.pdf             # 【论文 I】编译生成的 AMS 学术论文 PDF
+│   ├── paper.tex                          # 【配套论文】四项有效丢番图推论 LaTeX 源码
+│   └── paper.pdf                          # 【配套论文】配套论文 PDF
+└── LICENSE                                # MIT License
 ```
 
 ---
 
-## 六、本地一键复现验证 / Reproduce Locally
+## 七、本地一键复现验证 / Reproduce Locally
 
 确保本机已安装 [`elan`](https://github.com/leanprover/elan)（自动匹配 `leanprover/lean4:v4.33.1`，零 Mathlib 依赖，数秒完成编译与全量公理审计）：
 
@@ -175,11 +216,11 @@
 lake build && lake env lean Check.lean
 ```
 
-所有 58 条导出定理均仅依赖 Lean 4 内核标准公理（`[propext, Classical.choice, Quot.sound]`、`[propext, Quot.sound]` 或零公理），零 `sorryAx`、零自定义 `axiom`、零 `Lean.ofReduceBool`。
+所有 74 条导出定理均仅依赖 Lean 4 内核标准公理（`[propext, Classical.choice, Quot.sound]`、`[propext, Quot.sound]` 或零公理），零 `sorryAx`、零自定义 `axiom`、零 `Lean.ofReduceBool`。
 
 ---
 
-## 七、学术引用 / Citation
+## 八、学术引用 / Citation
 
 ```bibtex
 @misc{liyunyi2026johnson,

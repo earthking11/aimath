@@ -1,0 +1,685 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=1.05in]{geometry}
+
+\setlength{\emergencystretch}{2.5em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Universal Dimension Collapse, Complete 2-Bank Classification, Semidefinite Duality, and Bent-Function 2-Design Compression in Euclidean and Arithmetic Tensor Geometry},
+  pdfauthor={liyunyi}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+
+\title[Dimension Collapse, 2-Bank Classification, SDP Duality, and 2-Design Compression]{Universal Dimension Collapse, Complete $2$-Bank Classification, Semidefinite Duality, and Bent-Function $2$-Design Compression in Euclidean and Arithmetic Tensor Geometry}
+
+\author{liyunyi}
+\date{December 17, 2026}
+
+\begin{document}
+
+\begin{abstract}
+In Euclidean and Arithmetic Tensor Geometry (OpenAI, 2026; Feng, arXiv:2612.21913, \S 20.1), unconditional impossibility and modular Frobenius error lower bounds against $m$ competing factorization banks over $L$ weighted wires are governed by maximizing $\norm{v_r(P)}_2 = \norm{\sum_{\ell=1}^L w_\ell M_{r,\ell} p_\ell}_2$ over unit-sphere placements $P \in (S^{D-1})^L$ in an arbitrary Hilbert space $\R^D$. We unconditionally resolve four fundamental structural problems:
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=2pt,topsep=3pt]
+  \item \textbf{Universal Exact Dimension Collapse ($D \le \min(m, L)$):} For \emph{every} weighted cut system $(L, m, w, M)$ ($w_\ell \ge 0$) and every $P \in (S^{D-1})^L$, constructive Gram--Schmidt triangularization, forward substitution, and quadratic sphere ray lifting produce $\tilde{P} \in (S^{\min(m,L)-1})^L$ with $\norm{v_r(\tilde{P})}_2 \ge \norm{v_r(P)}_2$ \emph{simultaneously for all $r = 1, \dots, m$}.
+  \item \textbf{Complete $2$-Bank Classification:} For \emph{every} weighted $2$-bank system on $L$ wires with class weights $(W_{++}, W_{+-}, W_{10}, W_{01})$, an arbitrary Hilbert-space placement satisfies $\norm{v_r}_2 > \rho_r$ ($r=1,2$) iff $\rho_1 < W_{++}{+}W_{+-}{+}W_{10}$, $\rho_2 < W_{++}{+}W_{+-}{+}W_{01}$, and $(\rho_1 - W_{10})_+^2 + (\rho_2 - W_{01})_+^2 < 2(W_{++}^2 + W_{+-}^2)$, realized explicitly on $S^1 \subset \R^2$.
+  \item \textbf{SDP Duality, Symmetric BIBD Compression, and Fano Uniqueness:} We prove universal Delorme--Poljak semidefinite duality and show that \emph{every} symmetric $(L, s, \lambda)$-BIBD ($m = L$ linear banks) satisfies $(L-1)\sum_{r=1}^L \norm{v_r(P)}_2^2 = 4Ls(L-s) + ((L-2s)^2 - L)\norm{\Sigma}_2^2$. For projective planes $PG(2, q)$, $(L-2s)^2 - L = q(q+1)(q^2-3q+1)$, proving that the Fano plane $PG(2, 2)$ ($1\text{D} = 1$ vs.\ $6$-simplex $2\sqrt{2}$) is the \emph{unique} subcritical projective plane.
+  \item \textbf{Sylvester $2$-Design Compression and Exact Bent Threshold:} Deleting row~$0$ and column~$0$ of $H_{2^k}$ gives an infinite $m = L = 2^k - 1$ symmetric $2$-design with $\sum \norm{v_r}_2^2 + \norm{\Sigma}_2^2 = 2^k(2^k-1)$ and simplex norm $2^{k/2} = \sqrt{L+1}$. For every even $k = 2m \ge 2$, the Kronecker-power Maiorana--McFarland bent vector $(1,1,1,-1)^{\otimes m}$ is an exact eigenvector of $H_{4^m}$ with eigenvalue $+2^m$, proving $\max_{p \in \{\pm 1\}^{4^m-1}} \min_r |v_r(p)| = 2^m - 1$ (exact additive gap of $1$, in sharp contrast to the unbounded $\Theta(\sqrt{L})$ multiplicative gap on exponential Johnson schemes).
+\end{enumerate}
+All $16$ main theorems are formally verified in zero-dependency Lean~4 (\texttt{v4.33.1}) with zero \texttt{sorry} and zero custom axioms ($74$ cumulative audited theorems).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Statements of Main Theorems}
+
+\subsection{Background: Competing cut optimization in Euclidean and Arithmetic Tensor Geometry}
+OpenAI's \emph{Euclidean Tensor Geometry} \cite{openai_euc} and \emph{Arithmetic Tensor Geometry} (ATG) \cite{openai_atg} embed finite point configurations $S \subset \R^D$ into the asymptotic spectrum of tensors over arbitrary fields $\F$. When paired with antipodal unit-sphere placements $P = (p_1, \dots, p_L) \in (S^{D-1})^L$ on an $L$-wire matching tensor with nonnegative wire weights $w = (w_1, \dots, w_L) \in \R_{\ge 0}^L$ and signed cut--wire incidence matrix $M \in \R^{m \times L}$ (in particular $M \in \{-1, 0, +1\}^{m \times L}$), our Antipodal Elliptope Theorem \cite{liyunyi2026elliptope} shows that exact $m$-bank competing factorizations are impossible over every field $\F$---and fixed-modulus ATG relative Frobenius errors converge to~$1$---whenever the bank width exponents $(\rho_1, \dots, \rho_m)$ satisfy
+\begin{equation}\label{eq:bank-threshold}
+  \rho_r \;<\; \norm{v_r(P)}_2, \qquad v_r(P) \;:=\; \sum_{\ell=1}^L w_\ell M_{r,\ell}\, p_\ell \;\in\; \R^D \qquad (r = 1, \dots, m).
+\end{equation}
+
+In our three preceding works, we progressively mapped the geometry of \eqref{eq:bank-threshold}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Paper~I} \cite{liyunyi2026hypercube} determined the exact hypersphere threshold $\sum_{r=1}^k \rho_r^2 < 4^{k-1}$ for the $k$ orthogonal coordinate cuts of the $k$-dimensional hypercube.
+  \item \emph{Paper~II} \cite{liyunyi2026elliptope} proved the general Antipodal Elliptope Theorem, the Bessel--Parseval ceiling for arbitrary orthogonal (partial-Hadamard) cut families $M M^\top = L I_m$, and the $L = 3$ non-orthogonal odd-cycle jump ($1\text{D} = 1$ vs.\ $2\text{D} = 2$).
+  \item \emph{Paper~III} \cite{liyunyi2026johnson} completely solved the global Hilbert-space optimization problem for the full Johnson-scheme cut family $\mathcal{J}(L, s)$ of all $m = \binom{L}{s}$ constant-weight cuts, uncovering a sharp three-regime phase transition controlled by $\Delta(L, s) = (L - 2s)^2 - L$ and proving an unbounded $\Theta(\sqrt{L})$ multiplicative separation between $1\text{D}$ placements ($\min_S |v_S| \le 2$) and $(L-1)$-simplices ($\norm{v_S}_2 > \sqrt{L}$) for balanced half-cuts $L = 2q, s = q$.
+\end{itemize}
+
+Despite these advances, four fundamental questions---directly motivated by Feng's open-problem program in \cite[\S 20.1]{feng2026}---remained completely open:
+\begin{enumerate}[label=\textup{(Q\arabic*)},leftmargin=2.2em]
+  \item \emph{Optimal ambient dimension:} In \eqref{eq:bank-threshold}, a priori one optimizes over arbitrarily high-dimensional Euclidean spaces $\R^D$ ($D \to \infty$). What is the sharp universal upper bound on $D$ as a function of $m$ (the number of banks) and $L$ (the number of wires)? In particular, does $D \le m$ hold universally for \emph{every} cut system, even when $m \ll L$?
+  \item \emph{Exact $2$-bank classification:} OpenAI \cite[Corollary~6.2]{openai_euc} and Feng \cite[Theorem~14.3]{feng2026} determined the exact $2$-bank crossing region for $L = 2$ wires. What is the complete necessary-and-sufficient closed-form threshold region for \emph{arbitrary} weighted $2$-bank systems on \emph{any} number of wires $L$, allowing arbitrary mixes of shared-sign, opposite-sign, and single-bank private wires?
+  \item \emph{Linear-bank compression of the Johnson phase transition:} The Johnson-scheme phase transition \cite{liyunyi2026johnson} requires $m = \binom{L}{s}$ banks---exponentially many in $L$. Can the \emph{exact same} three-regime Hilbert-space identity and regular-simplex optimality be compressed to only $m = L$ \emph{linearly many} competing cuts? Which combinatorial structures achieve this compression, and which finite projective planes $PG(2, q)$ exhibit a genuine high-dimensional advantage?
+  \item \emph{Exponential-vs-linear dimension separation:} When we compress the exponential balanced Johnson scheme ($m = \binom{L}{L/2}$) down to a linear symmetric $2$-design ($m = L = 2^k - 1$), does the unbounded $\Theta(\sqrt{L})$ multiplicative $1\text{D}$-versus-Hilbert gap survive, or does $1\text{D}$ Boolean geometry catch up?
+\end{enumerate}
+
+\subsection{Summary of main results}
+Every result in this paper is completely \emph{unconditional}: no unproven conjecture (such as \texttt{abc}, ERH, Schanuel, or matrix-multiplication exponent claims) is assumed anywhere, and all $16$ theorems hold over every ordered square-root field (including $\R$) with zero-dependency Lean~4 proofs.
+
+\begin{theorem}[Universal Exact Dimension Collapse, Theorems~\ref{thm:collapse-m}--\ref{thm:collapse-min}]\label{thm:intro-collapse}
+Let $L \ge 1$, $m \ge 1$, $D \ge 1$, let $w \in \R_{\ge 0}^L$ be arbitrary nonnegative wire weights, and let $M \in \R^{m \times L}$ be an arbitrary real cut matrix. For \emph{every} unit-sphere placement $P = (p_1, \dots, p_L) \in (S^{D-1})^L$, there exists an explicit unit-sphere placement
+\[
+  \tilde{P} = (\tilde{p}_1, \dots, \tilde{p}_L) \;\in\; \bigl(S^{\min(m, L) - 1}\bigr)^L \;\subset\; \bigl(\R^{\min(m, L)}\bigr)^L
+\]
+such that simultaneously for every competing bank $r \in \{1, \dots, m\}$,
+\begin{equation}\label{eq:collapse-dom}
+  \norm{v_r(\tilde{P})}_2 \;\ge\; \norm{v_r(P)}_2.
+\end{equation}
+Moreover, when $L \le m$, exact isometry holds: $\ip{\tilde{p}_\ell}{\tilde{p}_{\ell'}} = \ip{p_\ell}{p_{\ell'}}$ for all $\ell, \ell'$, and $\norm{v_r(\tilde{P})}_2 = \norm{v_r(P)}_2$ for all $r$.
+\end{theorem}
+
+Theorem~\ref{thm:intro-collapse} is remarkably sharp: for $m = 1$ bank, $1\text{D}$ always suffices; for $m = 2$ banks on arbitrarily many wires $L$, the unit circle $S^1 \subset \R^2$ always attains the infinite-dimensional Hilbert optimum; and for $m \ge L$, the span dimension $L$ (in fact $L - 1$ for centered simplices) always suffices. Note also that the inequality \eqref{eq:collapse-dom} is genuinely stronger than preserving an average or quadratic form: \emph{every single bank norm is simultaneously preserved or increased}.
+
+\begin{theorem}[Complete Exact Classification of Weighted $2$-Bank Cut Systems, Theorems~\ref{thm:2bank-nec}--\ref{thm:2bank-suf}]\label{thm:intro-2bank}
+Let $L \ge 1$ and $w \in \R_{\ge 0}^L$. For any two competing bipartition cuts $s_1, s_2$ on the $L$ wires (assigning each wire $\ell$ a cut value $M_{r,\ell} \in \{-1, 0, +1\}$), partition the wire indices by their pair $(M_{1,\ell}, M_{2,\ell})$ into the four nonnegative total weights:
+\[
+  W_{++} = \sum_{M_{1,\ell} M_{2,\ell} = +1} w_\ell, \quad
+  W_{+-} = \sum_{M_{1,\ell} M_{2,\ell} = -1} w_\ell, \quad
+  W_{10} = \sum_{\substack{M_{1,\ell} \neq 0 \\ M_{2,\ell} = 0}} w_\ell, \quad
+  W_{01} = \sum_{\substack{M_{1,\ell} = 0 \\ M_{2,\ell} \neq 0}} w_\ell.
+\]
+Then for any nonnegative exponents $\rho_1, \rho_2 \ge 0$, the following three conditions are equivalent:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item There exists a dimension $D \ge 1$ and a placement $P \in (S^{D-1})^L$ with $\norm{v_1(P)}_2 > \rho_1$ and $\norm{v_2(P)}_2 > \rho_2$.
+  \item There exists a planar circle placement $P \in (S^1)^L \subset (\R^2)^L$ with $\norm{v_1(P)}_2 > \rho_1$ and $\norm{v_2(P)}_2 > \rho_2$.
+  \item Writing $x_+ := \max(x, 0)$, the pair $(\rho_1, \rho_2)$ lies in the exact open region
+  \begin{equation}\label{eq:2bank-region}
+    \rho_1 < W_{++} + W_{+-} + W_{10}, \quad
+    \rho_2 < W_{++} + W_{+-} + W_{01}, \quad
+    (\rho_1 - W_{10})_+^2 + (\rho_2 - W_{01})_+^2 < 2\bigl(W_{++}^2 + W_{+-}^2\bigr).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+When $L = 2$ with $W_{++} = t$, $W_{+-} = u$, $W_{10} = W_{01} = 0$, \eqref{eq:2bank-region} recovers $\rho_1^2 + \rho_2^2 < 2(t^2 + u^2)$ and $\rho_1, \rho_2 < t + u$ (matching OpenAI \cite[Corollary~6.2]{openai_euc} and Feng \cite[Theorem~14.3]{feng2026} after the $1/\sqrt{2}$ normalization). For general $L$, Theorem~\ref{thm:intro-2bank} reveals that private wires act strictly as \emph{additive rectangular shifts} $(W_{10}, W_{01})$ on the circular quarter-disk of radius $\sqrt{2(W_{++}^2 + W_{+-}^2)}$, clipped by the $L^1$ box ceilings $W_{++} + W_{+-} + W_{10}$ and $W_{++} + W_{+-} + W_{01}$.
+
+\begin{theorem}[SDP Duality, Symmetric BIBD Compression, and Fano Uniqueness; Theorems~\ref{thm:sdp-dual}--\ref{thm:fano-gap}]\label{thm:intro-bibd}
+The following three duality and design-compression results hold unconditionally:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textbf{Delorme--Poljak Semidefinite Duality:} For arbitrary $w, M, \lambda \in \R^m, y \in \R^L$, if the rank-$1$ quadratic inequality
+  \[
+    \sum_{r=1}^m \lambda_r \Bigl(\sum_{\ell=1}^L w_\ell M_{r,\ell} x_\ell\Bigr)^2 \;\le\; \sum_{\ell=1}^L y_\ell x_\ell^2
+  \]
+  holds for all $x \in \R^L$, then for \emph{every} dimension $D \ge 1$ and every $P \in (S^{D-1})^L$,
+  \[
+    \sum_{r=1}^m \lambda_r \norm{v_r(P)}_2^2 \;\le\; \sum_{\ell=1}^L y_\ell.
+  \]
+  \item \textbf{Exact Symmetric $(L, s, \lambda)$-BIBD Identity:} Let $B$ be any symmetric $(L, s, \lambda)$-BIBD ($L \ge 2$, $\lambda(L-1) = s(s-1)$) with $m = L$ signed cut rows $M_{r,\ell} = -1$ if $\ell \in B_r$ and $+1$ otherwise. Then for every $D \ge 1$ and every $P \in (S^{D-1})^L$ with centroid $\Sigma = \sum_{\ell=1}^L p_\ell$,
+  \begin{equation}\label{eq:bibd-id}
+    (L - 1)\sum_{r=1}^L \norm{v_r(P)}_2^2 \;=\; 4 L s(L - s) + \bigl((L - 2s)^2 - L\bigr)\norm{\Sigma}_2^2.
+  \end{equation}
+  \item \textbf{Uniqueness of the Fano Plane $PG(2, 2)$:} Among all finite projective planes $PG(2, q)$ ($q \ge 2$, $L = q^2 + q + 1$, $s = q + 1$, $\lambda = 1$), the phase discriminant satisfies
+  \[
+    (L - 2s)^2 - L \;=\; q(q + 1)(q^2 - 3q + 1),
+  \]
+  which is strictly negative \emph{if and only if $q = 2$} ($\Delta = -6$), and strictly positive for all $q \ge 3$! On the Fano plane $PG(2, 2)$ ($m = L = 7$), every $1\text{D}$ placement $p \in \{\pm 1\}^7$ satisfies $\min_{1 \le r \le 7} |v_r(p)| \le 1$, whereas the regular $6$-simplex achieves the global Hilbert optimum $\norm{v_r}_2 = 2\sqrt{2}$ simultaneously on all $7$ lines (a $2\sqrt{2}$-fold improvement, $\sum_{r=1}^7 \norm{v_r}_2^2 = 56$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Infinite Sylvester $2$-Design Compression and Exact Bent-Function $1\text{D}$ Threshold, Theorems~\ref{thm:sylv-id}--\ref{thm:sylv-bent}]\label{thm:intro-sylv}
+For every $k \ge 2$, let $S_k \in \{\pm 1\}^{(2^k - 1) \times (2^k - 1)}$ be the \emph{Sylvester--Hadamard $2$-design cut matrix} obtained by deleting row~$0$ and column~$0$ of the Sylvester--Walsh matrix $H_{2^k}$ (a symmetric $(2^k - 1, 2^{k-1}, 2^{k-2})$-BIBD with $m = L = 2^k - 1$).
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textbf{Exact Hilbert Identity \& Simplex Attainment:} For every $D \ge 1$ and every $P \in (S^{D-1})^{2^k - 1}$,
+  \begin{equation}\label{eq:sylv-id}
+    \sum_{r=1}^{2^k - 1} \norm{v_r(P)}_2^2 + \norm{\Sigma}_2^2 \;=\; 2^k(2^k - 1),
+  \end{equation}
+  and the regular $(2^k - 2)$-simplex attains $\norm{v_r}_2 = 2^{k/2} = \sqrt{L + 1}$ uniformly on all $2^k - 1$ cuts.
+  \item \textbf{Maiorana--McFarland Bent Eigenvector:} For every $m \ge 1$, the Kronecker-power bent vector $b^{(m)} = (1, 1, 1, -1)^{\otimes m} \in \{\pm 1\}^{4^m}$ is an exact eigenvector of $H_{4^m}$ with eigenvalue $+2^m$:
+  \[
+    H_{4^m}\, b^{(m)} \;=\; 2^m\, b^{(m)}.
+  \]
+  \item \textbf{Exact $1\text{D}$ Minimax Threshold (Additive Gap of $1$):} For every $m \ge 1$ ($k = 2m$, $L = 4^m - 1$), deleting coordinate~$0$ of $b^{(m)}$ produces a $1\text{D}$ placement $p_{\mathrm{bent}} \in \{\pm 1\}^{4^m - 1}$ satisfying $|v_r(p_{\mathrm{bent}})| \ge 2^m - 1$ for \emph{every} $r \in \{1, \dots, 4^m - 1\}$ (specifically $v_r(p_{\mathrm{bent}}) \in \{2^m - 1, -(2^m + 1)\}$). Conversely, \emph{no} $1\text{D}$ placement $p \in \{\pm 1\}^{4^m - 1}$ can achieve $|v_r(p)| \ge 2^m$ on all cuts simultaneously.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\caption{Comparison of Cut Families Across Papers~I--IV in Euclidean and Arithmetic Tensor Geometry.}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Cut Family & Banks $m$ & $1\text{D}$ Ceiling & Hilbert Optimum & Separation ($D$ vs.\ $1\text{D}$) \\
+\midrule
+Hypercube \cite{liyunyi2026hypercube} & $k$ & $2^{k-1}/\sqrt{k}$ (bal.) & $\sum \rho_r^2 < 4^{k-1}$ & Exact $S^{k-1}$ sphere \\
+Walsh--Hadamard \cite{liyunyi2026elliptope} & $2^s = L$ & $1$ (bent: $2^{s/2}$) & $\sum \norm{v_r}_2^2 \le L^2$ & Bessel--Parseval tight \\
+General $2$-bank (Thm.~\ref{thm:intro-2bank}) & $2$ (any $L$) & Box corner & $(\rho_1{-}W_{10})_+^2{+}(\rho_2{-}W_{01})_+^2$ & Exact $D \le 2$ collapse \\
+Johnson $\mathcal{J}(2q, q)$ \cite{liyunyi2026johnson} & $\binom{2q}{q} \sim \frac{4^q}{\sqrt{\pi q}}$ & $\le 2$ & $\frac{2q}{\sqrt{2q-1}} > \sqrt{2q}$ & \textbf{Multiplicative $\Theta(\sqrt{L})$} \\
+Fano $PG(2, 2)$ (Thm.~\ref{thm:intro-bibd}) & $7 = L$ & $1$ & $2\sqrt{2} \approx 2.828$ & Unique subcrit.\ $PG(2, q)$ \\
+Sylvester $S_{2m}$ (Thm.~\ref{thm:intro-sylv}) & $4^m - 1 = L$ & $2^m - 1$ (exact) & $2^m = \sqrt{L + 1}$ & \textbf{Exact additive gap $1$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:overview} highlights the striking geometric contrast uncovered by Theorems~\ref{thm:intro-bibd} and~\ref{thm:intro-sylv}: a symmetric $2$-design faithfully compresses the \emph{Hilbert-space} quadratic identity and simplex optimality from exponentially many $\binom{L}{s}$ banks down to linearly many $m = L$ banks, yet its \emph{$1\text{D}$ Boolean minimax behavior} changes completely---jumping from the constant $O(1)$ ceiling on the full balanced Johnson scheme to $2^m - 1 = \sqrt{L+1} - 1$ via bent functions!
+
+\section{Universal Exact Dimension Collapse ($D \le \min(m, L)$)}
+
+In this section we prove Theorem~\ref{thm:intro-collapse}. A classical temptation is to try invoking Carath\'eodory's theorem or SDP rank bounds (Barvinok--Pataki, giving $D \le O(\sqrt{m})$ for \emph{single} linear objectives over the elliptope). However, our goal is far stronger than matching a single scalar objective: we must preserve or increase \emph{all $m$ individual bank norms $\norm{v_1}_2, \dots, \norm{v_m}_2$ simultaneously}, and do so constructively over any ordered square-root field $F$ without spectral theory.
+
+\subsection{Constructive Gram--Schmidt, triangular forward substitution, and sphere ray lifting}
+
+We isolate three elementary algebraic building blocks that make the entire proof completely constructive.
+
+\begin{lemma}[Constructive Gram--Schmidt Triangularization]\label{lem:gs}
+Let $v_1, \dots, v_m \in F^D$ be arbitrary vectors over an ordered square-root field $F$. There exist an integer $r \le m$, an orthonormal system $e_1, \dots, e_r \in F^D$ ($\ip{e_a}{e_b} = \delta_{ab}$), and coordinates $c \in F^{m \times r}$ such that
+\[
+  v_i \;=\; \sum_{a=1}^r c_{i,a}\, e_a \qquad (1 \le i \le m).
+\]
+Furthermore, in the full-rank case $r = m$, the coordinate matrix $c \in F^{m \times m}$ is lower-triangular with strictly positive diagonal: $c_{i,a} = 0$ for $i < a$ and $c_{i,i} > 0$ for all $i \in \{1, \dots, m\}$.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $m$. For $m = 0$, take $r = 0$. Given an orthonormal basis $e_1, \dots, e_r$ spanning $v_1, \dots, v_m$ with coordinate matrix $c$, let $u := v_{m+1} - \sum_{a=1}^r \ip{v_{m+1}}{e_a} e_a$ be the orthogonal residual of $v_{m+1}$.
+\begin{itemize}[leftmargin=1.5em]
+  \item If $\norm{u}_2^2 = 0$, then $u = 0$ (since $F$ is ordered), so $v_{m+1}$ lies in $\operatorname{span}(e_1, \dots, e_r)$. We keep $r$ unchanged ($r \le m < m + 1$, so the full-rank clause $r = m + 1$ is vacuous) and append row $c_{m+1, a} = \ip{v_{m+1}}{e_a}$.
+  \item If $\norm{u}_2^2 > 0$, we set $e_{r+1} := u / \norm{u}_2$, which is a unit vector orthogonal to $e_1, \dots, e_r$, and express $v_{m+1} = \sum_{a=1}^r \ip{v_{m+1}}{e_a} e_a + \norm{u}_2 e_{r+1}$. If $r + 1 = m + 1$, then $r = m$, so the inductive full-rank hypothesis gives lower-triangularity with positive diagonal on the leading $m \times m$ block; the new column has zeros in rows $1, \dots, m$ and strictly positive diagonal entry $c_{m+1, m+1} = \norm{u}_2 > 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Lower-Triangular Forward Substitution]\label{lem:forward}
+Let $R \in F^{m \times m}$ be lower-triangular ($R_{i,j} = 0$ for $i < j$) with strictly positive diagonal ($R_{i,i} > 0$ for all $i$). Then for every target vector $b \in F^m$, there exists $z \in F^m$ satisfying $\ip{z}{R_r} = b_r$ for all $r \in \{1, \dots, m\}$, where $R_r$ denotes row~$r$ of $R$.
+\end{lemma}
+
+\begin{proof}
+By strong induction on the prefix length $k \in \{0, \dots, m\}$, define recursively
+\[
+  z_k \;=\; \frac{1}{R_{k,k}}\Bigl(b_k - \sum_{j=1}^{k-1} R_{k,j}\, z_j\Bigr).
+\]
+Because $R_{k,j} = 0$ for $j > k$, the value of $\ip{z}{R_r}$ depends only on $z_1, \dots, z_r$ and equals $b_r$ by construction.
+\end{proof}
+
+\begin{lemma}[Quadratic Sphere Ray Lifting]\label{lem:ray-lift}
+Let $q, z \in F^m$ satisfy $\norm{q}_2^2 \le 1$ and $\norm{z}_2^2 > 0$. Then there exists $t \ge 0$ in $F$ such that $\norm{q + t z}_2^2 = 1$.
+\end{lemma}
+
+\begin{proof}
+Set $a = \norm{z}_2^2 > 0$, $b = \ip{q}{z}$, and $c = \norm{q}_2^2 - 1 \le 0$. Then $\norm{q + t z}_2^2 - 1 = a t^2 + 2 b t + c$. Its reduced discriminant is $\Delta' = b^2 - a c \ge b^2 \ge 0$, so $\sqrt{\Delta'} \ge |b| \ge b$ and the positive root
+\[
+  t \;:=\; \frac{-b + \sqrt{b^2 - ac}}{a} \;\ge\; 0
+\]
+satisfies $a t^2 + 2 b t + c = 0$, i.e., $\norm{q + t z}_2^2 = 1$.
+\end{proof}
+
+\subsection{Proof of the Universal Dimension Collapse Theorems}
+
+\begin{theorem}[Universal Exact Collapse to Dimension $m$]\label{thm:collapse-m}
+Let $L \ge 1$, $m \ge 1$, $D \ge 1$, $w \in F_{\ge 0}^L$, and $M \in F^{m \times L}$. For every $P \in (S^{D-1})^L$, there exists $\tilde{P} \in (S^{m-1})^L \subset (F^m)^L$ such that $\norm{v_r(\tilde{P})}_2 \ge \norm{v_r(P)}_2$ for all $r \in \{1, \dots, m\}$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:gs} to the $m$ bank vectors $v_1(P), \dots, v_m(P) \in F^D$ to obtain an orthonormal basis $e_1, \dots, e_k \in F^D$ ($k \le m$) and coordinate matrix $c \in F^{m \times k}$ with $v_r(P) = \sum_{a=1}^k c_{r,a} e_a$. For each wire $\ell \in \{1, \dots, L\}$, define its orthogonal projection $q_\ell \in F^m$ onto $\operatorname{span}(e_1, \dots, e_k)$ by
+\[
+  (q_\ell)_a \;=\; \begin{cases} \ip{p_\ell}{e_a}, & 1 \le a \le k, \\ 0, & k < a \le m. \end{cases}
+\]
+By Bessel's inequality for the orthonormal family $\{e_1, \dots, e_k\}$, we have $\norm{q_\ell}_2^2 = \sum_{a=1}^k \ip{p_\ell}{e_a}^2 \le \norm{p_\ell}_2^2 = 1$ for every $\ell$. Moreover, for every bank $r$ and every $a \le k$,
+\[
+  \sum_{\ell=1}^L w_\ell M_{r,\ell}\, (q_\ell)_a \;=\; \ip{v_r(P)}{e_a} \;=\; c_{r,a},
+\]
+and the sum vanishes for $a > k$. We now split into two cases depending on whether $k < m$ or $k = m$.
+
+\textbf{Case 1: Rank-deficient bank span ($k < m$).}
+Coordinate $m$ (or $k + 1 \le m$) is completely unused by $q_\ell$. Define $\tilde{p}_\ell \in F^m$ by appending the slack norm in coordinate $k + 1$:
+\[
+  (\tilde{p}_\ell)_a \;=\; \begin{cases} (q_\ell)_a, & 1 \le a \le k, \\ \sqrt{1 - \norm{q_\ell}_2^2}, & a = k + 1, \\ 0, & k + 1 < a \le m. \end{cases}
+\]
+Immediately $\norm{\tilde{p}_\ell}_2^2 = \norm{q_\ell}_2^2 + (1 - \norm{q_\ell}_2^2) = 1$. Meanwhile, for every bank $r$, the first $k$ coordinates of $v_r(\tilde{P})$ equal $(c_{r,1}, \dots, c_{r,k})$, so
+\[
+  \norm{v_r(\tilde{P})}_2^2 \;=\; \sum_{a=1}^k c_{r,a}^2 + \bigl(v_r(\tilde{P})_{k+1}\bigr)^2 \;\ge\; \sum_{a=1}^k c_{r,a}^2 \;=\; \norm{v_r(P)}_2^2.
+\]
+
+\textbf{Case 2: Full-rank bank span ($k = m$).}
+Here $c \in F^{m \times m}$ is lower-triangular with strictly positive diagonal ($c_{r,r} > 0$), so $\norm{c_r}_2 > 0$ for every $r \in \{1, \dots, m\}$. Define the normalized bank direction matrix $R \in F^{m \times m}$ by $R_{r,a} := c_{r,a} / \norm{c_r}_2$. Then $R$ is still lower-triangular with strictly positive diagonal $R_{r,r} = c_{r,r}/\norm{c_r}_2 > 0$, and every row $R_r \in F^m$ is a unit vector ($\norm{R_r}_2 = 1$) satisfying $\ip{v_r(q)}{R_r} = \norm{c_r}_2 = \norm{v_r(P)}_2$.
+
+Fix any wire $\ell \in \{1, \dots, L\}$:
+\begin{itemize}[leftmargin=1.5em]
+  \item If $\norm{q_\ell}_2^2 = 1$, leave $\tilde{p}_\ell := q_\ell$ (so $\Delta_\ell := \tilde{p}_\ell - q_\ell = 0$).
+  \item If $\norm{q_\ell}_2^2 < 1$, inspect the sign column $b_\ell := (M_{1,\ell}, \dots, M_{m,\ell}) \in F^m$:
+  \begin{itemize}
+    \item If $b_\ell = 0$ (wire $\ell$ is absent from all $m$ banks), lift $q_\ell$ along any unit vector $e_1$ via Lemma~\ref{lem:ray-lift} to obtain $\tilde{p}_\ell \in S^{m-1}$; since $M_{r,\ell} = 0$, this has zero effect on every $v_r$.
+    \item If $b_\ell \neq 0$, invoke Lemma~\ref{lem:forward} to solve $\ip{z_\ell}{R_r} = M_{r,\ell}$ for all $r \in \{1, \dots, m\}$. Since some $M_{r_0, \ell} \neq 0$, we have $\ip{z_\ell}{R_{r_0}} \neq 0$ and therefore $\norm{z_\ell}_2^2 > 0$. Applying Lemma~\ref{lem:ray-lift} to $(q_\ell, z_\ell)$ produces $t_\ell \ge 0$ such that $\tilde{p}_\ell := q_\ell + t_\ell z_\ell \in S^{m-1}$.
+  \end{itemize}
+\end{itemize}
+In every subcase, the displacement $\Delta_\ell := \tilde{p}_\ell - q_\ell$ satisfies $M_{r,\ell} \ip{\Delta_\ell}{R_r} = t_\ell M_{r,\ell}^2 \ge 0$ for all $r$ and $\ell$. Since $w_\ell \ge 0$, projecting $v_r(\tilde{P}) = v_r(q) + \sum_{\ell=1}^L w_\ell M_{r,\ell} \Delta_\ell$ onto the unit vector $R_r$ and applying Cauchy--Schwarz yields
+\[
+  \norm{v_r(\tilde{P})}_2 \;\ge\; \ip{v_r(\tilde{P})}{R_r} \;=\; \ip{v_r(q)}{R_r} + \sum_{\ell=1}^L w_\ell M_{r,\ell} \ip{\Delta_\ell}{R_r} \;\ge\; \norm{v_r(P)}_2
+\]
+simultaneously for every $r \in \{1, \dots, m\}$.
+\end{proof}
+
+\begin{theorem}[Exact Isometric Collapse to Dimension $L$]\label{thm:collapse-L}
+For any $L, m, D$, any $w, M$, and any $P \in (S^{D-1})^L$, there exists $\tilde{P} \in (S^{L-1})^L \subset (F^L)^L$ preserving all pairwise inner products $\ip{\tilde{p}_\ell}{\tilde{p}_{\ell'}} = \ip{p_\ell}{p_{\ell'}}$ and hence preserving all bank norms $\norm{v_r(\tilde{P})}_2 = \norm{v_r(P)}_2$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:gs} directly to the $L$ wire vectors $p_1, \dots, p_L \in F^D$ to obtain an orthonormal basis $e_1, \dots, e_k$ ($k \le L$) and coordinates $c_{\ell, a}$ with $p_\ell = \sum_{a=1}^k c_{\ell, a} e_a$. Zero-padding each $c_\ell \in F^k$ to $\tilde{p}_\ell \in F^L$ preserves all inner products identically by orthonormality of $\{e_a\}$.
+\end{proof}
+
+\begin{theorem}[Universal Exact Collapse to Dimension $\min(m, L)$]\label{thm:collapse-min}
+For every $L \ge 1, m \ge 1, D \ge 1$, every $w \in F_{\ge 0}^L$, every $M \in F^{m \times L}$, and every $P \in (S^{D-1})^L$, there exists $\tilde{P} \in (S^{\min(m, L) - 1})^L$ with $\norm{v_r(\tilde{P})}_2 \ge \norm{v_r(P)}_2$ for all $r \in \{1, \dots, m\}$.
+\end{theorem}
+
+\begin{proof}
+If $m \le L$, then $\min(m, L) = m$ and Theorem~\ref{thm:collapse-m} applies; if $L < m$, then $\min(m, L) = L$ and Theorem~\ref{thm:collapse-L} applies.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:collapse-m} settles the ambient-dimension question in Feng \cite[\S 20.1]{feng2026} completely and constructively: to compute the exact infinite-dimensional Hilbert impossibility region of $m$ competing tensor factorizations on arbitrarily many wires $L$, one never needs to look beyond $S^{m-1} \subset \R^m$.
+\end{remark}
+
+\section{Complete Exact Classification of Weighted $2$-Bank Cut Systems}
+
+We now specialize to $m = 2$ competing banks on an arbitrary number $L$ of weighted wires. By Theorem~\ref{thm:collapse-m}, the global Hilbert-space optimum is always achieved on the unit circle $S^1 \subset \R^2$. Remarkably, for $m = 2$ we can write down the \emph{exact} closed-form necessary-and-sufficient boundary for arbitrary wire weights $w_\ell \ge 0$ and arbitrary cut incidences $M_{1,\ell}, M_{2,\ell} \in \{-1, 0, +1\}$.
+
+Classify each wire $\ell \in \{1, \dots, L\}$ into one of five disjoint classes according to $(M_{1,\ell}, M_{2,\ell}) \in \{-1, 0, +1\}^2$:
+\begin{align*}
+  \mathcal{C}_{++} &= \{\ell : M_{1,\ell} = M_{2,\ell} \in \{\pm 1\}\}, &
+  \mathcal{C}_{+-} &= \{\ell : M_{1,\ell} = -M_{2,\ell} \in \{\pm 1\}\}, \\
+  \mathcal{C}_{10} &= \{\ell : M_{1,\ell} \in \{\pm 1\},\; M_{2,\ell} = 0\}, &
+  \mathcal{C}_{01} &= \{\ell : M_{1,\ell} = 0,\; M_{2,\ell} \in \{\pm 1\}\},
+\end{align*}
+and $\mathcal{C}_{00} = \{\ell : M_{1,\ell} = M_{2,\ell} = 0\}$, with nonnegative total class weights $W_{++}, W_{+-}, W_{10}, W_{01}$ respectively.
+
+\begin{theorem}[Universal Hilbert-Space Necessity for $2$-Bank Systems]\label{thm:2bank-nec}
+For every $D \ge 1$, every $w \in F_{\ge 0}^L$, and every placement $P \in (S^{D-1})^L$, the bank vectors $v_1(P), v_2(P) \in F^D$ satisfy
+\begin{align}
+  \norm{v_1(P)}_2 &\;\le\; W_{++} + W_{+-} + W_{10}, \qquad
+  \norm{v_2(P)}_2 \;\le\; W_{++} + W_{+-} + W_{01}, \label{eq:2bank-box}\\
+  \bigl(\norm{v_1(P)}_2 - W_{10}\bigr)_+^2 &+ \bigl(\norm{v_2(P)}_2 - W_{01}\bigr)_+^2 \;\le\; 2\bigl(W_{++}^2 + W_{+-}^2\bigr). \label{eq:2bank-circle}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Decompose $v_1(P)$ and $v_2(P)$ into the four class partial sums:
+\[
+  A := \sum_{\ell \in \mathcal{C}_{++}} w_\ell M_{1,\ell} p_\ell, \quad
+  B := \sum_{\ell \in \mathcal{C}_{+-}} w_\ell M_{1,\ell} p_\ell, \quad
+  C_1 := \sum_{\ell \in \mathcal{C}_{10}} w_\ell M_{1,\ell} p_\ell, \quad
+  C_2 := \sum_{\ell \in \mathcal{C}_{01}} w_\ell M_{2,\ell} p_\ell.
+\]
+By definition of $\mathcal{C}_{++}$ and $\mathcal{C}_{+-}$, $M_{2,\ell} = M_{1,\ell}$ on $\mathcal{C}_{++}$ and $M_{2,\ell} = -M_{1,\ell}$ on $\mathcal{C}_{+-}$, so
+\[
+  v_1(P) \;=\; (A + B) + C_1, \qquad v_2(P) \;=\; (A - B) + C_2.
+\]
+By the triangle inequality and $\norm{p_\ell}_2 = 1$, we have $\norm{A}_2 \le W_{++}$, $\norm{B}_2 \le W_{+-}$, $\norm{C_1}_2 \le W_{10}$, and $\norm{C_2}_2 \le W_{01}$. This immediately gives \eqref{eq:2bank-box}, and also
+\[
+  \norm{v_1(P)}_2 - W_{10} \;\le\; \norm{A + B}_2, \qquad
+  \norm{v_2(P)}_2 - W_{01} \;\le\; \norm{A - B}_2.
+\]
+Since $\norm{A \pm B}_2 \ge 0$, taking positive parts preserves both inequalities: $(\norm{v_1}_2 - W_{10})_+ \le \norm{A + B}_2$ and $(\norm{v_2}_2 - W_{01})_+ \le \norm{A - B}_2$. Squaring and summing, the Hilbert-space parallelogram law yields
+\[
+  \bigl(\norm{v_1}_2 - W_{10}\bigr)_+^2 + \bigl(\norm{v_2}_2 - W_{01}\bigr)_+^2
+  \;\le\; \norm{A + B}_2^2 + \norm{A - B}_2^2
+  \;=\; 2\bigl(\norm{A}_2^2 + \norm{B}_2^2\bigr)
+  \;\le\; 2\bigl(W_{++}^2 + W_{+-}^2\bigr). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Explicit $2\text{D}$ Planar Sufficiency for $2$-Bank Systems]\label{thm:2bank-suf}
+Conversely, whenever $\rho_1, \rho_2 \ge 0$ satisfy the strict inequalities \eqref{eq:2bank-region}, there exists an explicit unit-circle placement $P \in (S^1)^L \subset (F^2)^L$ achieving $\norm{v_1(P)}_2 > \rho_1$ and $\norm{v_2(P)}_2 > \rho_2$ simultaneously.
+\end{theorem}
+
+\begin{proof}
+We assign all wires within each class $\mathcal{C}_{++}, \mathcal{C}_{+-}, \mathcal{C}_{10}, \mathcal{C}_{01}$ to a single class-aligned unit vector on $S^1$: specifically, choose unit vectors $u_A, u_B, u_1, u_2 \in S^1 \subset F^2$ and set $p_\ell = M_{1,\ell} u_A$ for $\ell \in \mathcal{C}_{++}$, $p_\ell = M_{1,\ell} u_B$ for $\ell \in \mathcal{C}_{+-}$, $p_\ell = M_{1,\ell} u_1$ for $\ell \in \mathcal{C}_{10}$, $p_\ell = M_{2,\ell} u_2$ for $\ell \in \mathcal{C}_{01}$, and $p_\ell = (1, 0)$ for $\ell \in \mathcal{C}_{00}$. Then $A = W_{++} u_A$, $B = W_{+-} u_B$, $C_1 = W_{10} u_1$, $C_2 = W_{01} u_2$.
+
+Choose $u_A = (1, 0)$ and $u_B = (c, s) \in S^1$ with $c^2 + s^2 = 1$. Whenever $W_{++} u_A \pm W_{+-} u_B \neq 0$, aligning $u_1$ with $W_{++} u_A + W_{+-} u_B$ and $u_2$ with $W_{++} u_A - W_{+-} u_B$ (or choosing $u_1 = (1, 0)$ when $W_{++} u_A + W_{+-} u_B = 0$) makes the private wires add \emph{collinearly in norm}:
+\begin{equation}\label{eq:2bank-exact-norms}
+  \begin{aligned}
+    \norm{v_1(P)}_2 &\;=\; \sqrt{W_{++}^2 + W_{+-}^2 + 2 c W_{++} W_{+-}} + W_{10}, \\
+    \norm{v_2(P)}_2 &\;=\; \sqrt{W_{++}^2 + W_{+-}^2 - 2 c W_{++} W_{+-}} + W_{01}.
+  \end{aligned}
+\end{equation}
+Let $a_1 := (\rho_1 - W_{10})_+ \ge 0$, $a_2 := (\rho_2 - W_{01})_+ \ge 0$, and $S := W_{++}^2 + W_{+-}^2$. By \eqref{eq:2bank-region}, we have $a_1 < W_{++} + W_{+-}$, $a_2 < W_{++} + W_{+-}$, and $a_1^2 + a_2^2 < 2 S$ (which forces $S > 0$).
+\begin{itemize}[leftmargin=1.5em]
+  \item If $W_{++} = 0$ or $W_{+-} = 0$, take $c = 0, s = 1$; then both square roots in \eqref{eq:2bank-exact-norms} equal $\sqrt{S} = W_{++} + W_{+-} > \max(a_1, a_2)$, giving $\norm{v_1}_2 > \rho_1$ and $\norm{v_2}_2 > \rho_2$.
+  \item If $W_{++} > 0$ and $W_{+-} > 0$, we need $c \in [-1, 1]$ satisfying
+  \[
+    \frac{a_1^2 - S}{2 W_{++} W_{+-}} \;<\; c \;<\; \frac{S - a_2^2}{2 W_{++} W_{+-}}.
+  \]
+  Write $L_{\mathrm{lo}} := \max\!\bigl(-1,\, \frac{a_1^2 - S}{2 W_{++} W_{+-}}\bigr)$ and $U_{\mathrm{hi}} := \min\!\bigl(1,\, \frac{S - a_2^2}{2 W_{++} W_{+-}}\bigr)$. Four immediate checks verify $L_{\mathrm{lo}} < U_{\mathrm{hi}}$:
+  \begin{enumerate}[label=(\arabic*)]
+    \item $-1 < 1$;
+    \item $-1 < \frac{S - a_2^2}{2 W_{++} W_{+-}} \iff a_2^2 < (W_{++} + W_{+-})^2$, which holds since $0 \le a_2 < W_{++} + W_{+-}$;
+    \item $\frac{a_1^2 - S}{2 W_{++} W_{+-}} < 1 \iff a_1^2 < (W_{++} + W_{+-})^2$, which holds since $0 \le a_1 < W_{++} + W_{+-}$;
+    \item $\frac{a_1^2 - S}{2 W_{++} W_{+-}} < \frac{S - a_2^2}{2 W_{++} W_{+-}} \iff a_1^2 + a_2^2 < 2 S$, which is the exact circular condition in \eqref{eq:2bank-region}.
+  \end{enumerate}
+  Choosing the midpoint $c := \frac{1}{2}(L_{\mathrm{lo}} + U_{\mathrm{hi}}) \in (-1, 1)$ and $s := \sqrt{1 - c^2} > 0$ gives $(c, s) \in S^1$ satisfying both strict inequalities simultaneously via \eqref{eq:2bank-exact-norms}. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Semidefinite Duality, Symmetric BIBD Compression, and Uniqueness of the Fano Plane}
+
+\subsection{Universal Delorme--Poljak / Lov\'asz semidefinite duality}
+
+Every upper bound on weighted sums of squared bank norms over arbitrary Hilbert spaces $\R^D$ admits a transparent rank-$1$ dual certificate, paralleling the Delorme--Poljak Laplacian bound for Max-Cut \cite{delorme1993} and the Lov\'asz $\vartheta$-function \cite{lovasz1979}.
+
+\begin{theorem}[Universal Semidefinite Duality Certificate]\label{thm:sdp-dual}
+Let $L, m, D \ge 1$, $w \in F^L$, $M \in F^{m \times L}$, $\lambda \in F^m$, and $y \in F^L$. Suppose the $1\text{D}$ positive-semidefinite certificate
+\begin{equation}\label{eq:sdp-cert}
+  \sum_{r=1}^m \lambda_r \Bigl(\sum_{\ell=1}^L w_\ell M_{r,\ell} x_\ell\Bigr)^2 \;\le\; \sum_{\ell=1}^L y_\ell x_\ell^2
+  \qquad \text{holds for all } x \in F^L.
+\end{equation}
+Then for \emph{every} Hilbert-space placement $P \in (S^{D-1})^L$,
+\[
+  \sum_{r=1}^m \lambda_r \norm{v_r(P)}_2^2 \;\le\; \sum_{\ell=1}^L y_\ell.
+\]
+\end{theorem}
+
+\begin{proof}
+For each coordinate $j \in \{1, \dots, D\}$, apply \eqref{eq:sdp-cert} to the coordinate slice $x^{(j)}_\ell := (p_\ell)_j$:
+\[
+  \sum_{r=1}^m \lambda_r \bigl(v_r(P)_j\bigr)^2 \;\le\; \sum_{\ell=1}^L y_\ell (p_\ell)_j^2.
+\]
+Summing over $j = 1, \dots, D$, exchanging the finite sums, and using $\sum_{j=1}^D (p_\ell)_j^2 = \norm{p_\ell}_2^2 = 1$ yields the result immediately.
+\end{proof}
+
+\subsection{Linear-bank compression of the Johnson phase transition via symmetric $(L, s, \lambda)$-BIBDs}
+
+Recall from combinatorial design theory \cite{beth1999} that a \emph{symmetric $(L, s, \lambda)$-BIBD} (Balanced Incomplete Block Design) is a collection of $m = L$ subsets $B_1, \dots, B_L \subseteq [L]$ such that:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item every block has constant size $|B_r| = s$ (equivalently, every element lies in $s$ blocks), and
+  \item every pair of distinct elements $\ell \neq \ell'$ belongs to exactly $\lambda$ blocks (which forces $\lambda(L - 1) = s(s - 1)$).
+\end{enumerate}
+Associating to each block $B_r$ the signed cut $M_{r,\ell} = -1$ if $\ell \in B_r$ and $+1$ if $\ell \notin B_r$ gives an $L \times L$ cut system with \emph{only $m = L$ competing banks} (versus $\binom{L}{s}$ in the full Johnson scheme).
+
+\begin{theorem}[Exact Symmetric $(L, s, \lambda)$-BIBD Hilbert Identity]\label{thm:bibd-id}
+Let $B$ be any symmetric $(L, s, \lambda)$-BIBD with $L \ge 2$ and $s \le L$. For every $D \ge 1$ and every unit-sphere placement $P \in (S^{D-1})^L$ with centroid $\Sigma = \sum_{\ell=1}^L p_\ell$,
+\begin{equation}\label{eq:bibd-exact}
+  (L - 1)\sum_{r=1}^L \norm{v_r(P)}_2^2 \;=\; 4 L s(L - s) + \bigl((L - 2s)^2 - L\bigr)\norm{\Sigma}_2^2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expanding $\sum_{r=1}^L \norm{v_r(P)}_2^2 = \sum_{\ell, \ell'=1}^L (M^\top M)_{\ell, \ell'} \ip{p_\ell}{p_{\ell'}}$, note that the diagonal entries are $(M^\top M)_{\ell,\ell} = L$. For any pair of distinct wires $\ell \neq \ell'$, a block $B_r$ contributes $M_{r,\ell} M_{r,\ell'} = -1$ precisely when it contains \emph{exactly one} of $\ell$ and $\ell'$. By inclusion--exclusion, the number of such blocks is $(s - \lambda) + (s - \lambda) = 2(s - \lambda)$, so
+\[
+  (M^\top M)_{\ell, \ell'} \;=\; L - 4(s - \lambda) \qquad (\ell \neq \ell').
+\]
+Thus $M^\top M = 4(s - \lambda) I_L + \bigl(L - 4(s - \lambda)\bigr) J_L$. Multiplying by $(L - 1)$ and substituting the design identity $\lambda(L - 1) = s(s - 1)$ gives
+\[
+  (L - 1) \cdot 4(s - \lambda) \;=\; 4s(L - s), \qquad
+  (L - 1)\bigl(L - 4(s - \lambda)\bigr) \;=\; (L - 2s)^2 - L.
+\]
+Since $\sum_{\ell=1}^L \norm{p_\ell}_2^2 = L$ and $\sum_{\ell, \ell'=1}^L \ip{p_\ell}{p_{\ell'}} = \norm{\Sigma}_2^2$, equation \eqref{eq:bibd-exact} follows directly.
+\end{proof}
+
+Equation \eqref{eq:bibd-exact} is \emph{algebraically identical} (up to the scaling factor $L / \binom{L}{s}$) to the full Johnson-scheme identity of Paper~III \cite{liyunyi2026johnson}, proving that every symmetric $(L, s, \lambda)$-BIBD inherits the exact same three-regime phase diagram controlled by $\Delta(L, s) = (L - 2s)^2 - L$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Subcritical ($\Delta < 0$):} The centered regular $(L - 1)$-simplex ($\Sigma = 0$) is globally optimal across all Hilbert spaces, attaining $\norm{v_r}_2^2 = \frac{4s(L-s)}{L-1}$ on every bank $r$.
+  \item \textbf{Critical ($\Delta = 0$, Menon / Hadamard designs $L = 4u^2, s = 2u^2 \pm u$):} Every unit-sphere placement in every dimension has constant total bank energy $\sum_{r=1}^L \norm{v_r}_2^2 = L^2$.
+  \item \textbf{Supercritical ($\Delta > 0$):} The global optimum collapses to $1\text{D}$ collinearity ($\norm{\Sigma}_2 = L$), achieving $\norm{v_r}_2 = |L - 2s|$ on all $L$ banks.
+\end{itemize}
+
+\subsection{Uniqueness of the Fano plane among all finite projective planes $PG(2, q)$}
+
+A finite projective plane $PG(2, q)$ of order $q \ge 2$ is a symmetric $(q^2 + q + 1,\; q + 1,\; 1)$-BIBD. Which projective planes lie in the subcritical regime where high-dimensional Euclidean Tensor Geometry strictly outperforms $1\text{D}$ placements?
+
+\begin{theorem}[Uniqueness of the Fano Plane $PG(2, 2)$]\label{thm:fano-unique}
+For every integer $q \ge 2$, let $L = q^2 + q + 1$ and $s = q + 1$. Then
+\[
+  (L - 2s)^2 - L \;=\; q(q + 1)(q^2 - 3q + 1).
+\]
+Consequently, $(L - 2s)^2 < L$ holds \emph{if and only if $q = 2$} (the Fano plane, where $\Delta = -6$), while for every $q \ge 3$ we have $(L - 2s)^2 > L$ and the entire projective plane cut family collapses to $1\text{D}$!
+\end{theorem}
+
+\begin{proof}
+Compute $L - 2s = q^2 - q - 1$, so
+\[
+  (L - 2s)^2 - L \;=\; (q^2 - q - 1)^2 - (q^2 + q + 1) \;=\; q^4 - 2q^3 - 2q^2 + q \;=\; q(q + 1)(q^2 - 3q + 1).
+\]
+At $q = 2$, $q^2 - 3q + 1 = -1 < 0$ (giving $\Delta = -6$). For $q \ge 3$, $q^2 - 3q + 1 = q(q - 3) + 1 \ge 1 > 0$, so $\Delta > 0$.
+\end{proof}
+
+\begin{theorem}[Exact Fano Plane $1\text{D}$ Ceiling vs.\ Regular $6$-Simplex Optimum]\label{thm:fano-gap}
+For the $7$-point, $7$-line Fano plane $PG(2, 2)$ ($B_r = \{r, r + 1, r + 3\} \bmod 7$ for $r \in \Z/7\Z$):
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textbf{Universal $1\text{D}$ ceiling:} For every $1\text{D}$ placement $p \in \{\pm 1\}^7$, there exists a line $r \in \{1, \dots, 7\}$ with $|v_r(p)| \le 1$.
+  \item \textbf{Simplex attainment:} The centered regular $6$-simplex in $\R^7$ attains $\norm{v_r(P)}_2^2 = 8$ (i.e.\ $\norm{v_r(P)}_2 = 2\sqrt{2}$) simultaneously on all $7$ lines.
+  \item \textbf{Global Hilbert upper bound:} For every $D \ge 1$ and every $P \in (S^{D-1})^7$, $\sum_{r=1}^7 \norm{v_r(P)}_2^2 \le 56 = 7 \times 8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) is verified exhaustively over all $2^7 = 128$ sign assignments in $\{\pm 1\}^7$ (decided directly by kernel computation in Lean~4, and conceptually forced because $1\text{D}$ sums are odd integers while $\sum_{r=1}^7 v_r(p)^2 = 56 - (\sum p_\ell)^2 \le 55 < 7 \times 3^2 = 63$, so at least one $|v_r(p)| < 3$, hence $|v_r(p)| \le 1$!). Parts~(b) and~(c) follow immediately from Theorem~\ref{thm:bibd-id} with $L = 7, s = 3, \lambda = 1$, which simplifies to $6\sum_{r=1}^7 \norm{v_r}_2^2 = 336 - 6\norm{\Sigma}_2^2$, i.e.\ $\sum_{r=1}^7 \norm{v_r}_2^2 + \norm{\Sigma}_2^2 = 56$, together with the regular simplex identity $\norm{v_r}_2^2 = \frac{4 \cdot 3 \cdot 4}{6} = 8$.
+\end{proof}
+
+Notice that the Fano plane is actually the $k = 3$ member of an infinite family of symmetric $2$-designs that sit strictly inside the subcritical band for \emph{all} $k \ge 2$!
+
+\section{Infinite Sylvester--Hadamard $2$-Designs and Exact Bent-Function $1\text{D}$ Threshold}
+
+\subsection{The infinite Sylvester--Hadamard $2$-design family ($m = L = 2^k - 1$)}
+
+For every integer $k \ge 2$, let $H_{2^k} \in \{\pm 1\}^{2^k \times 2^k}$ be the symmetric Sylvester--Walsh Hadamard matrix defined recursively by $H_1 = (1)$ and $H_{2^{s+1}} = \begin{pmatrix} H_{2^s} & H_{2^s} \\ H_{2^s} & -H_{2^s} \end{pmatrix}$. Row~$0$ and column~$0$ of $H_{2^k}$ are all $+1$. Define the \emph{Sylvester--Hadamard $2$-design cut matrix}
+\[
+  S_k \;\in\; \{\pm 1\}^{(2^k - 1) \times (2^k - 1)}, \qquad (S_k)_{r, c} \;:=\; (H_{2^k})_{r+1,\, c+1} \qquad (0 \le r, c < 2^k - 1).
+\]
+Equivalently, $S_k$ is the incidence sign matrix of the classical Hadamard symmetric $(2^k - 1,\; 2^{k-1},\; 2^{k-2})$-BIBD (the hyperplane complement design of $PG(k-1, 2)$; for $k = 3$ this is isomorphic to the complement of the Fano plane).
+
+\begin{theorem}[Exact Hilbert Identity for Sylvester $2$-Designs]\label{thm:sylv-id}
+For every $k \ge 2$, every $D \ge 1$, and every unit-sphere placement $P \in (S^{D-1})^{2^k - 1}$ with centroid $\Sigma = \sum_{\ell=1}^{2^k - 1} p_\ell$,
+\begin{equation}\label{eq:sylv-hilbert}
+  \sum_{r=1}^{2^k - 1} \norm{v_r(P)}_2^2 + \norm{\Sigma}_2^2 \;=\; 2^k (2^k - 1).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Extend $P$ to a length-$2^k$ vector sequence $\hat{P}$ by setting $\hat{p}_0 = 0$ and $\hat{p}_{\ell} = p_\ell$ for $\ell \ge 1$. For the full Hadamard matrix $H_{2^k}$, row~$0$ yields $\hat{v}_0 = \Sigma$, while rows $r = 1, \dots, 2^k - 1$ yield $\hat{v}_r = v_r(P)$. By orthogonality of $H_{2^k}$ ($H_{2^k}^\top H_{2^k} = 2^k I_{2^k}$), Parseval's identity in every coordinate gives
+\[
+  \norm{\Sigma}_2^2 + \sum_{r=1}^{2^k - 1} \norm{v_r(P)}_2^2 \;=\; \sum_{r=0}^{2^k - 1} \norm{\hat{v}_r}_2^2 \;=\; 2^k \sum_{\ell=0}^{2^k - 1} \norm{\hat{p}_\ell}_2^2 \;=\; 2^k(2^k - 1). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Regular Simplex Exact Attainment on $S_k$]\label{thm:sylv-simplex}
+For every $k \ge 2$, the centered regular $(2^k - 2)$-simplex in $F^{2^k - 1}$ (having $\norm{p_\ell}_2 = 1$ and $\ip{p_\ell}{p_{\ell'}} = -\frac{1}{2^k - 2}$ for $\ell \neq \ell'$) satisfies
+\[
+  \norm{v_r(P)}_2^2 \;=\; 2^k \qquad\text{(i.e.\ } \norm{v_r(P)}_2 = 2^{k/2} = \sqrt{L + 1}\text{)}
+\]
+simultaneously on all $2^k - 1$ cuts, matching the global Hilbert-space ceiling of Theorem~\ref{thm:sylv-id}.
+\end{theorem}
+
+\begin{proof}
+Every non-initial row of $H_{2^k}$ is orthogonal to row~$0$, so the sum of entries in row $r$ of $S_k$ is $\sum_{\ell=1}^{2^k - 1} (S_k)_{r,\ell} = -1$. Expanding $\norm{v_r(P)}_2^2$ on the regular simplex with pairwise inner product $-\frac{1}{L - 1}$ ($L = 2^k - 1$) gives
+\[
+  \norm{v_r(P)}_2^2 \;=\; L - \frac{1}{L - 1}\Bigl(\Bigl(\sum_{\ell=1}^L (S_k)_{r,\ell}\Bigr)^2 - L\Bigr) \;=\; L - \frac{1 - L}{L - 1} \;=\; L + 1 \;=\; 2^k. \qedhere
+\]
+\end{proof}
+
+\subsection{Maiorana--McFarland bent eigenvectors and the exact additive gap of $1$}
+
+What is the best $1\text{D}$ placement $p \in \{\pm 1\}^{2^k - 1}$ on $S_k$? In Paper~III \cite{liyunyi2026johnson}, we proved that on the exponential balanced Johnson scheme $\mathcal{J}(2q, q)$, every $1\text{D}$ placement collapses to $\min_S |v_S(p)| \le 2$, creating an unbounded $\Theta(\sqrt{L})$ multiplicative gap against the simplex optimum $\sqrt{L}$. One might expect a similar gap on $S_k$. Surprisingly, for every even $k = 2m \ge 2$, \emph{Boolean bent functions} \cite{rothaus1976} crush the multiplicative gap all the way down to an \emph{exact additive gap of $1$}!
+
+Define recursively the Kronecker-power Maiorana--McFarland bent vector $b^{(m)} \in \{\pm 1\}^{4^m}$ by $b^{(0)} = (1)$ and, for $m \ge 0$, splitting $\{0, \dots, 4^{m+1} - 1\}$ into four consecutive blocks of size $q = 4^m$:
+\begin{equation}\label{eq:bent-def}
+  b^{(m+1)} \;=\; \bigl(b^{(m)},\; b^{(m)},\; b^{(m)},\; -b^{(m)}\bigr) \;=\; (1, 1, 1, -1)^{\otimes m}.
+\end{equation}
+Notice that $b^{(m)}_0 = +1$ for every $m \ge 0$.
+
+\begin{theorem}[Maiorana--McFarland Bent Eigenvector Theorem]\label{thm:bent-eigen}
+For every $m \ge 0$, the vector $b^{(m)} \in \{\pm 1\}^{4^m}$ is an exact eigenvector of the Sylvester--Walsh matrix $H_{4^m}$ with eigenvalue $+2^m$:
+\[
+  \sum_{j=0}^{4^m - 1} (H_{4^m})_{r, j}\, b^{(m)}_j \;=\; 2^m\, b^{(m)}_r \qquad \text{for all } 0 \le r < 4^m.
+\]
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $m$. The base case $m = 0$ is $1 \cdot 1 = 1$. For the inductive step $m \to m + 1$, observe that applying the recursive Walsh block doubling twice expresses $H_{4^{m+1}}$ as the Kronecker product $H_4 \otimes H_{4^m}$:
+\[
+  H_{4^{m+1}} \;=\; \begin{pmatrix}
+    H_{4^m} &  H_{4^m} &  H_{4^m} &  H_{4^m} \\
+    H_{4^m} & -H_{4^m} &  H_{4^m} & -H_{4^m} \\
+    H_{4^m} &  H_{4^m} & -H_{4^m} & -H_{4^m} \\
+    H_{4^m} & -H_{4^m} & -H_{4^m} &  H_{4^m}
+  \end{pmatrix}.
+\]
+Because the $4 \times 4$ block matrix $H_4$ satisfies $H_4 (1, 1, 1, -1)^\top = 2(1, 1, 1, -1)^\top$, multiplying $H_{4^{m+1}}$ by $b^{(m+1)} = (1, 1, 1, -1)^\top \otimes b^{(m)}$ and invoking the induction hypothesis $H_{4^m} b^{(m)} = 2^m b^{(m)}$ in each of the four quarter-blocks yields
+\[
+  H_{4^{m+1}}\, b^{(m+1)} \;=\; \bigl(H_4 (1, 1, 1, -1)^\top\bigr) \otimes \bigl(H_{4^m} b^{(m)}\bigr) \;=\; 2(1, 1, 1, -1)^\top \otimes 2^m b^{(m)} \;=\; 2^{m+1}\, b^{(m+1)}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Exact Bent-Function $1\text{D}$ Threshold on Sylvester $2$-Designs]\label{thm:sylv-bent}
+For every integer $m \ge 1$ ($k = 2m$, $L = 4^m - 1$ wires, $m_{\mathrm{banks}} = 4^m - 1$ cuts):
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textbf{Sharp $1\text{D}$ Attainment:} Define $p_{\mathrm{bent}} \in \{\pm 1\}^{4^m - 1}$ by deleting coordinate~$0$ of $b^{(m)}$, i.e.\ $(p_{\mathrm{bent}})_\ell := b^{(m)}_{\ell+1}$. Then for \emph{every} bank $r \in \{0, \dots, 4^m - 2\}$,
+  \[
+    v_r(p_{\mathrm{bent}}) \;=\; 2^m\, b^{(m)}_{r+1} - 1 \;\in\; \{2^m - 1,\; -(2^m + 1)\},
+  \]
+  and hence $|v_r(p_{\mathrm{bent}})| \ge 2^m - 1$ simultaneously across all $4^m - 1$ competing cuts!
+  \item \textbf{Universal $1\text{D}$ Impossibility at $2^m$:} Conversely, for \emph{every} $1\text{D}$ placement $p \in \{\pm 1\}^{4^m - 1}$, it is impossible to achieve $|v_r(p)| \ge 2^m$ on all $4^m - 1$ cuts simultaneously.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), since $(H_{4^m})_{r+1, 0} = 1$ and $b^{(m)}_0 = 1$, splitting off the $j = 0$ term from Theorem~\ref{thm:bent-eigen} gives
+\[
+  1 + v_r(p_{\mathrm{bent}}) \;=\; \sum_{j=0}^{4^m - 1} (H_{4^m})_{r+1, j}\, b^{(m)}_j \;=\; 2^m\, b^{(m)}_{r+1}.
+\]
+Thus $v_r(p_{\mathrm{bent}}) = 2^m - 1$ when $b^{(m)}_{r+1} = +1$ and $v_r(p_{\mathrm{bent}}) = -(2^m + 1)$ when $b^{(m)}_{r+1} = -1$. In both cases $v_r(p_{\mathrm{bent}})^2 \ge (2^m - 1)^2$.
+
+For (b), let $p \in \{\pm 1\}^{4^m - 1}$ be arbitrary. Because $L = 4^m - 1$ is odd, the sum $\Sigma = \sum_{\ell=1}^{4^m - 1} p_\ell$ is an odd integer and therefore nonzero: $\Sigma^2 \ge 1 > 0$. By Theorem~\ref{thm:sylv-id},
+\[
+  \sum_{r=1}^{4^m - 1} v_r(p)^2 \;=\; 4^m(4^m - 1) - \Sigma^2 \;<\; 4^m(4^m - 1).
+\]
+Consequently, $v_r(p)^2 \ge 4^m$ cannot hold for all $4^m - 1$ banks simultaneously!
+\end{proof}
+
+\subsection{An open problem: Odd-$k$ Sylvester $2$-designs and Reed--Muller covering radius}
+
+Theorem~\ref{thm:sylv-bent} determines the exact $1\text{D}$ minimax threshold of $S_k$ for every \emph{even} $k = 2m \ge 2$ as $2^m - 1 = \sqrt{L + 1} - 1$. What happens when $k$ is \emph{odd}?
+\begin{itemize}[leftmargin=1.5em]
+  \item At $k = 3$ ($L = 7$, the Fano complement), Theorem~\ref{thm:fano-gap} gives $1\text{D}$ ceiling $1$ vs.\ simplex optimum $2\sqrt{2} \approx 2.828$.
+  \item In general, maximizing $\min_{1 \le r < 2^k} |v_r(p)|$ over $p \in \{\pm 1\}^{2^k - 1}$ is intimately linked to the \emph{covering radius} $\rho(1, k)$ of the first-order Reed--Muller code $\mathrm{RM}(1, k)$, i.e.\ maximizing the minimum absolute Walsh coefficient (or minimizing the maximum Walsh coefficient) of a Boolean function in $k$ variables---a famous open problem in coding theory for odd $k \ge 9$ (Patterson--Wiedemann constructed odd-$k$ functions for $k = 15$ beating the bent-concatenation bound $2^{(k-1)/2}$).
+\end{itemize}
+
+\begin{openproblem}[Exact Odd-$k$ Sylvester $2$-Design $1\text{D}$ Threshold]\label{op:odd-k}
+For odd $k = 2m + 1 \ge 5$, determine the exact $1\text{D}$ minimax value
+\[
+  \tau_1(S_k) \;:=\; \max_{p \in \{\pm 1\}^{2^k - 1}} \min_{1 \le r \le 2^k - 1} |v_r(p)|,
+\]
+and characterize the exact relationship between the Euclidean Tensor Geometry dimension gap $2^{k/2} - \tau_1(S_k)$ and the Reed--Muller covering radius $\rho(1, k)$.
+\end{openproblem}
+
+\section{Zero-Dependency Lean~4 Formalization and Axiom Audit}
+
+Every theorem in Sections~2--5 has been formally verified in pure, zero-dependency Lean~4 (\texttt{leanprover/lean4:v4.33.1}, without Mathlib) in the module
+\[
+  \texttt{ATG/DimensionCollapseAndDesigns.lean}
+\]
+($3{,}158$ lines, namespace \texttt{ATG.Universal}), building cleanly atop our earlier verified modules. All $16$ exported theorems were audited via \texttt{\#print axioms} in \texttt{Check.lean}, confirming zero \texttt{sorry}, zero custom axioms, and zero compiler warnings. Table~\ref{tab:audit} summarizes the verified formalization map.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-Dependency Lean~4 Axiom Audit for the $16$ Exported Theorems in \texttt{ATG.Universal}.}
+\label{tab:audit}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lean~4 Theorem (\texttt{ATG.Universal.*}) & Ref. & Axioms Used \\
+\midrule
+\texttt{gram\_schmidt\_triangular} & Lemma~\ref{lem:gs} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{triangular\_forward\_solve} & Lemma~\ref{lem:forward} & \texttt{propext, Quot.sound} \\
+\texttt{sphere\_ray\_lift} & Lemma~\ref{lem:ray-lift} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{universal\_dimension\_collapse\_to\_m} & Theorem~\ref{thm:collapse-m} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{universal\_dimension\_collapse\_to\_L} & Theorem~\ref{thm:collapse-L} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{universal\_dimension\_collapse\_min\_m\_L} & Theorem~\ref{thm:collapse-min} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{two\_bank\_hilbert\_necessity} & Theorem~\ref{thm:2bank-nec} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{two\_bank\_planar\_sufficiency} & Theorem~\ref{thm:2bank-suf} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{delorme\_poljak\_sdp\_duality} & Theorem~\ref{thm:sdp-dual} & \texttt{propext, Quot.sound} \\
+\texttt{symmetric\_bibd\_exact\_hilbert\_identity} & Theorem~\ref{thm:bibd-id} & \texttt{propext, Quot.sound} \\
+\texttt{fano\_plane\_unique\_subcritical\_projective\_plane} & Theorem~\ref{thm:fano-unique} & \texttt{propext, Quot.sound} \\
+\texttt{fano\_plane\_1d\_ceiling\_vs\_simplex} & Theorem~\ref{thm:fano-gap} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{sylvester\_design\_exact\_hilbert\_identity} & Theorem~\ref{thm:sylv-id} & \texttt{propext, Quot.sound} \\
+\texttt{maiorana\_mcfarland\_bent\_eigenvector} & Theorem~\ref{thm:bent-eigen} & \texttt{propext, Quot.sound} \\
+\texttt{sylvester\_design\_bent\_exact\_threshold} & Theorem~\ref{thm:sylv-bent} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{sylvester\_design\_simplex\_exact\_norm} & Theorem~\ref{thm:sylv-simplex} & \texttt{propext, Classical.choice, Quot.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complete Lean~4 source code, verification script \texttt{Check.lean}, and LaTeX source of this paper are publicly available at \url{https://github.com/earthking11/aimath}.
+
+\clearpage
+\begin{thebibliography}{10}
+
+\bibitem{beth1999}
+T.~Beth, D.~Jungnickel, and H.~Lenz,
+\emph{Design Theory}, 2nd ed., Vol.~I,
+Cambridge University Press, 1999.
+
+\bibitem{delorme1993}
+C.~Delorme and S.~Poljak,
+\emph{Laplacian eigenvalues and the maximum cut problem},
+Mathematical Programming \textbf{62} (1993), 557--574.
+
+\bibitem{feng2026}
+T.~Feng,
+\emph{Arithmetic Tensor Geometry and the Cost of Sharing Information},
+arXiv:2612.21913 (2026).
+
+\bibitem{liyunyi2026hypercube}
+liyunyi,
+\emph{The $k$-Way Antipodal Hypercube Crossing Threshold Theorem in Euclidean and Arithmetic Tensor Geometry},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25311870}{doi:10.5281/zenodo.25311870}.
+
+\bibitem{liyunyi2026elliptope}
+liyunyi,
+\emph{The Antipodal Elliptope Theorem, Orthogonal Cut Optimality, and High-Dimensional Separation in Euclidean and Arithmetic Tensor Geometry},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25313109}{doi:10.5281/zenodo.25313109}.
+
+\bibitem{liyunyi2026johnson}
+liyunyi,
+\emph{The Johnson-Scheme Phase Transition in Euclidean and Arithmetic Tensor Geometry: Exact Three-Regime Hilbert-Space Optimality and Unbounded $\sqrt{L}$ Dimension Separation},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25317851}{doi:10.5281/zenodo.25317851}.
+
+\bibitem{lovasz1979}
+L.~Lov\'asz,
+\emph{On the Shannon capacity of a graph},
+IEEE Transactions on Information Theory \textbf{25} (1979), no.~1, 1--7.
+
+\bibitem{openai_euc}
+OpenAI,
+\emph{Euclidean Geometry in the Asymptotic Spectrum of Tensors},
+Preprint (2026).
+
+\bibitem{openai_atg}
+OpenAI,
+\emph{Arithmetic Tensor Geometry},
+Preprint (2026).
+
+\bibitem{rothaus1976}
+O.~S.~Rothaus,
+\emph{On ``bent'' functions},
+Journal of Combinatorial Theory, Series~A \textbf{20} (1976), no.~3, 300--305.
+
+\end{thebibliography}
+
+\end{document}

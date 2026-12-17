@@ -1,3 +1,4 @@
+import ATG.DimensionCollapseAndDesigns
 import ATG.JohnsonPhaseTransition
 import ATG.ElliptopeCrossing
 import ATG.HypercubeCrossing

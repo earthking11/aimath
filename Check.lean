@@ -11,7 +11,26 @@
 
 import ATG
 
-open ATG ATG.Hypercube ATG.Elliptope ATG.Johnson
+open ATG ATG.Hypercube ATG.Elliptope ATG.Johnson ATG.Universal
+
+-- 0. Original Research IV: Universal Dimension Collapse, 2-Bank Classification,
+--    Delorme–Poljak SDP Duality, Symmetric BIBDs, Fano Plane & Bent Functions
+#print axioms gram_schmidt_triangular
+#print axioms triangular_forward_solve
+#print axioms sphere_ray_lift
+#print axioms universal_dimension_collapse_to_m
+#print axioms universal_dimension_collapse_to_L
+#print axioms universal_dimension_collapse_min_m_L
+#print axioms two_bank_hilbert_necessity
+#print axioms two_bank_planar_sufficiency
+#print axioms delorme_poljak_sdp_duality
+#print axioms symmetric_bibd_exact_hilbert_identity
+#print axioms fano_plane_unique_subcritical_projective_plane
+#print axioms fano_plane_1d_ceiling_vs_simplex
+#print axioms sylvester_design_exact_hilbert_identity
+#print axioms maiorana_mcfarland_bent_eigenvector
+#print axioms sylvester_design_bent_exact_threshold
+#print axioms sylvester_design_simplex_exact_norm
 
 -- 0A. Original Research III: Johnson-Scheme Exact Three-Regime Phase Transition
 #print axioms johnson_double_absorption
