@@ -2,6 +2,7 @@
 
 **基于 OpenAI “欧氏 / 算术张量几何（Euclidean & Arithmetic Tensor Geometry, ATG）” 的原创高维超球面交叉定理与数论形式化验证（零依赖纯 Lean 4 `v4.33.1`）**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311870.svg)](https://doi.org/10.5281/zenodo.25311870)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blue.svg)](https://lean-lang.org/)
 [![Axioms](https://img.shields.io/badge/Axioms-Core%20Only%20(Zero%20sorry)-brightgreen.svg)](Check.lean)
 [![Paper I](https://img.shields.io/badge/Paper%20I-Hypercube%20Crossing%20PDF-red.svg)](paper/hypercube_crossing.pdf)
@@ -13,6 +14,7 @@
 
 > **零 `abc` 黑盒**：本部分完全不使用 `EffectiveABC` 猜想，而是**直接深入调用 OpenAI 欧氏/算术张量几何的内部核心机制**——$\mathbb{R}^k$ 空间张量定价（Euclidean tensor prices）、$2k$ 个内部 Steiner 节点线束收缩、超立方体高斯平均宽度闭式 $W(Q_k) = 2\sum_{r=1}^k c_r$、直和 `soft_W` 法则，以及多维 ATG 双误差稳定性与固定模张量幂放大。
 
+- 🏛️ **Zenodo 预印本永久 DOI**：[`10.5281/zenodo.25311870`](https://doi.org/10.5281/zenodo.25311870)（所有版本概念 DOI：[`10.5281/zenodo.25311869`](https://doi.org/10.5281/zenodo.25311869)）
 - 📄 **独立学术论文 PDF**：[`paper/hypercube_crossing.pdf`](paper/hypercube_crossing.pdf)（源码见 [`paper/hypercube_crossing.tex`](paper/hypercube_crossing.tex)）
 - 💻 **Lean 4 形式化源码**：[`ATG/HypercubeCrossing.lean`](ATG/HypercubeCrossing.lean)（约 1,400 行纯零依赖 Lean 4，通过 `OrderedSqrtField` 抽象实域接口实现零全局公理证明）
 
@@ -98,3 +100,20 @@ lake build && lake env lean Check.lean
 ```
 
 所有 31 条导出定理均仅依赖 Lean 4 内核标准公理（`[propext, Classical.choice, Quot.sound]`、`[propext, Quot.sound]` 或零公理），零 `sorryAx`、零自定义 `axiom`、零 `Lean.ofReduceBool`。
+
+---
+
+## 五、学术引用 / Citation
+
+```bibtex
+@misc{liyunyi2026hypercube,
+  author       = {liyunyi},
+  title        = {Hypersphere Width Thresholds for $k$-Way Competing Tensor Factorizations via Euclidean and Arithmetic Tensor Geometry},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.25311870},
+  url          = {https://doi.org/10.5281/zenodo.25311870}
+}
+```
