@@ -11,9 +11,25 @@
 
 import ATG
 
-open ATG ATG.Hypercube
+open ATG ATG.Hypercube ATG.Elliptope
 
--- 0. Original Research: k-Dimensional Hypercube Antipodal Crossing (Internal ATG Geometry)
+-- 0A. Original Research II: Antipodal Elliptope, Walsh–Hadamard & Dimension Jump
+#print axioms universal_steiner_poly_bound
+#print axioms elliptope_bank_steiner_saving
+#print axioms elliptope_exact_impossibility
+#print axioms elliptope_modular_error_floor
+#print axioms bessel_inequality_orthogonal_cuts
+#print axioms orthogonal_cuts_hilbert_optimality
+#print axioms orthogonal_cuts_hypersphere_sufficiency
+#print axioms walsh_isCutSign
+#print axioms walsh_sq_one
+#print axioms walsh_orthogonal
+#print axioms walsh_exponential_banks_characterization
+#print axioms odd_cycle_1d_ceiling
+#print axioms odd_cycle_2d_equilateral_witness
+#print axioms odd_cycle_global_hilbert_optimality
+
+-- 0B. Original Research I: k-Dimensional Hypercube Antipodal Crossing (Internal ATG Geometry)
 #print axioms exists_strict_ball_placement
 #print axioms unit_sphere_placement
 #print axioms steiner_wire_saving

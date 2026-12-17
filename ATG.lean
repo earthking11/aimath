@@ -1,3 +1,4 @@
+import ATG.ElliptopeCrossing
 import ATG.HypercubeCrossing
 import ATG.Arithmetic
 import ATG.FermatCatalan
