@@ -2,7 +2,8 @@
 
 **基于 OpenAI “欧氏 / 算术张量几何（Euclidean & Arithmetic Tensor Geometry, ATG）” 的原创高维超球面交叉定理与数论形式化验证（零依赖纯 Lean 4 `v4.33.1`）**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311870.svg)](https://doi.org/10.5281/zenodo.25311870)
+[![DOI Paper I](https://zenodo.org/badge/DOI/10.5281/zenodo.25313109.svg)](https://doi.org/10.5281/zenodo.25313109)
+[![DOI Paper II](https://zenodo.org/badge/DOI/10.5281/zenodo.25311870.svg)](https://doi.org/10.5281/zenodo.25311870)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blue.svg)](https://lean-lang.org/)
 [![Axioms](https://img.shields.io/badge/Axioms-Core%20Only%20(Zero%20sorry)-brightgreen.svg)](Check.lean)
 [![Paper I](https://img.shields.io/badge/Paper%20I-Antipodal%20Elliptope%20PDF-purple.svg)](paper/elliptope_crossing.pdf)
@@ -15,6 +16,7 @@
 
 > **零 `abc` 黑盒，直接回答 Feng (`arXiv:2612.21913`, §20.1) 的“多路竞争分支最优几何配置”公开问题**。在更一般的加权图匹配与任意 $m$ 路切分矩阵 $M \in \{-1, 0, +1\}^{m \times L}$ 上，将 OpenAI 欧氏/算术张量几何与半正定椭圆体 $\mathcal{E}_L = \{G \succeq 0 : G_{\ell\ell} = 1\}$ 直接对接，不仅给出普遍的多项式不可分解下界，还证明了任意维希尔伯特空间下的**精确全局最优性**与**严格维数跃迁**。
 
+- 🏛️ **Zenodo 预印本永久 DOI**：[`10.5281/zenodo.25313109`](https://doi.org/10.5281/zenodo.25313109)
 - 📄 **独立学术论文 PDF（作者：`liyunyi`）**：[`paper/elliptope_crossing.pdf`](paper/elliptope_crossing.pdf)（源码见 [`paper/elliptope_crossing.tex`](paper/elliptope_crossing.tex)）
 - 💻 **Lean 4 形式化源码**：[`ATG/ElliptopeCrossing.lean`](ATG/ElliptopeCrossing.lean)（约 1,450 行零依赖纯 Lean 4，14 条新核心定理，全量通过内核公理审计）
 
@@ -141,6 +143,17 @@ lake build && lake env lean Check.lean
 ## 六、学术引用 / Citation
 
 ```bibtex
+@misc{liyunyi2026elliptope,
+  author       = {liyunyi},
+  title        = {The Antipodal Elliptope Theorem: Semidefinite Geometry, Walsh--Hadamard Optimality, and Exact Thresholds for Arbitrary $m$-Way Competing Tensor Factorizations},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.25313109},
+  url          = {https://doi.org/10.5281/zenodo.25313109}
+}
+
 @misc{liyunyi2026hypercube,
   author       = {liyunyi},
   title        = {Hypersphere Width Thresholds for $k$-Way Competing Tensor Factorizations via Euclidean and Arithmetic Tensor Geometry},
