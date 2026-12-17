@@ -2,6 +2,7 @@
 
 **基于 OpenAI “欧氏 / 算术张量几何（Euclidean & Arithmetic Tensor Geometry, ATG）” 的原创高维超球面交叉定理与数论形式化验证（零依赖纯 Lean 4 `v4.33.1`）**
 
+[![DOI Johnson](https://zenodo.org/badge/DOI/10.5281/zenodo.25317851.svg)](https://doi.org/10.5281/zenodo.25317851)
 [![DOI Elliptope](https://zenodo.org/badge/DOI/10.5281/zenodo.25313109.svg)](https://doi.org/10.5281/zenodo.25313109)
 [![DOI Hypercube](https://zenodo.org/badge/DOI/10.5281/zenodo.25311870.svg)](https://doi.org/10.5281/zenodo.25311870)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blue.svg)](https://lean-lang.org/)
@@ -13,10 +14,11 @@
 
 ---
 
-## 一、最新原创研究（Paper I）：Johnson 方案精确三相变定理与无界 $\Theta(\sqrt{L})$ 维数分离
+## 一、最新原创研究（Paper I）：Johnson 方案精确三相变定理与无界 $\Theta(\sqrt{L})$ 维数分离（Zenodo DOI `10.5281/zenodo.25317851`）
 
 > **彻底攻克一般非正交常权切分族 $\mathcal{J}(L, s)$（全部 $m = \binom{L}{s}$ 路竞争分支）的任意维希尔伯特空间全局最优配置问题**：将此前孤立的 $L=3, s=1$ 维数跃迁推广至全体整数参数平面 $(L \ge 2, 0 \le s \le L)$，建立精确的普适希尔伯特能量恒等式、完整的三相变几何相图（亚临界正单纯形带 / 临界紧框架不变线 / 超临界 1 维坍缩带），并在平衡半切分 $L = 2q, s = q$ 上证明高维与 1 维之间存在**无界 $\Theta(\sqrt{L})$ 倍**维数分离。
 
+- 🏛️ **Zenodo 预印本永久 DOI**：[`10.5281/zenodo.25317851`](https://doi.org/10.5281/zenodo.25317851)（所有版本概念 DOI：[`10.5281/zenodo.25317850`](https://doi.org/10.5281/zenodo.25317850)）
 - 📄 **独立学术论文 PDF（作者：`liyunyi`，11 页 AMS 排版）**：[`paper/johnson_phase_transition.pdf`](paper/johnson_phase_transition.pdf)（源码见 [`paper/johnson_phase_transition.tex`](paper/johnson_phase_transition.tex)）
 - 💻 **Lean 4 形式化源码**：[`ATG/JohnsonPhaseTransition.lean`](ATG/JohnsonPhaseTransition.lean)（约 1,760 行零依赖纯 Lean 4，13 条新核心定理，全量通过内核公理审计）
 
@@ -180,6 +182,17 @@ lake build && lake env lean Check.lean
 ## 七、学术引用 / Citation
 
 ```bibtex
+@misc{liyunyi2026johnson,
+  author       = {liyunyi},
+  title        = {The Johnson-Scheme Phase Transition in Euclidean and Arithmetic Tensor Geometry: Exact Three-Regime Hilbert-Space Optimality and Unbounded $\sqrt{L}$ Dimension Separation},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.25317851},
+  url          = {https://doi.org/10.5281/zenodo.25317851}
+}
+
 @misc{liyunyi2026elliptope,
   author       = {liyunyi},
   title        = {The Antipodal Elliptope Theorem: Semidefinite Geometry, Walsh--Hadamard Optimality, and Exact Thresholds for Arbitrary $m$-Way Competing Tensor Factorizations},
