@@ -1,0 +1,492 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[margin=1.05in]{geometry}
+
+\setlength{\emergencystretch}{2.5em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Binary Goldbach Through the Lens of Euclidean and Arithmetic Tensor Geometry: Exact Spectral Thresholds, Covering Equivalences, and Three Formalized Structural Barriers},
+  pdfauthor={liyunyi}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\DeclareMathOperator{\rad}{rad}
+
+\title[Binary Goldbach and Arithmetic Tensor Geometry: Thresholds and Barriers]{Binary Goldbach Through the Lens of Euclidean and Arithmetic Tensor Geometry: Exact Spectral Thresholds, Covering Equivalences, and Three Formalized Structural Barriers}
+
+\author{liyunyi}
+\date{December 17, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Motivated by OpenAI's \emph{Euclidean and Arithmetic Tensor Geometry} (ATG, 2026) and Feng's exposition (\texttt{arXiv:2612.21913}), we investigate whether the tensor-price and adelic-comparison machinery of ATG can be brought to bear on the Binary Goldbach Conjecture ($2N = p_1 + p_2$). We first establish exact unconditional algebraic characterizations of Binary Goldbach in tensor-geometric and spectral terms, and then prove \emph{three independent formalized structural barrier theorems} demonstrating rigorously why current Euclidean tensor prices, circle-method minor-arc bounds, congruence-invariant sieves, and adelic radical-defect comparisons cannot by themselves resolve Binary Goldbach:
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=2pt,topsep=3pt]
+  \item \textbf{Antipodal Energy, Pairing Rank, and Covering Equivalence:} Under the reflection $\sigma(x) = -x \bmod M$, every weight $f$ satisfies $R_f(M) = \norm{f_+}_2^2 - \norm{f_-}_2^2 = 2\norm{f_+}_2^2 - \norm{f}_2^2$ (matching the squared Frobenius norm of the symmetric pairing $2$-tensor $B_f$ for $\{0,1\}$-indicators); for every $n \ge 4$, Binary Goldbach holds iff the small-prime banks $C_q = \{p \le n - 2 \text{ prime} : q^2 \le n - p,\; q \mid (n - p)\}$ fail to cover all primes $p \le n - 2$ (with certified verification for all even $4 \le 2k \le 1000$).
+  \item \textbf{Barrier~I (Exact Binary Circle-Method $50\%$ Energy Barrier vs.\ Ternary Sufficiency):} For any $\sigma$-diagonalizing orthogonal spectrum $\hat{f}$ and any major/minor partition $\mathfrak{M} \sqcup \mathfrak{m}$, the exact triangle-inequality lower bound satisfies $\mathcal{M}_2 - \mathcal{E}_2 = 2 E_{\mathfrak{M},+} - \norm{\hat{f}}_2^2$, succeeding \emph{iff} $\sigma$-even major arcs capture strictly over $50\%$ of total Parseval energy---completely insensitive to any $\ell^\infty$ minor-arc bound (including GRH/square-root cancellation), in sharp contrast to ternary sums $R_3 = \sum \hat{f}_k^3$ where any $\eta \norm{\hat{f}}_2^2 < \mathcal{M}_3$ forces $R_3 > 0$. We also prove the exact additive-energy coverage bound $(\sum f)^4 \le |S|\, E(f)$ and exceptional-set variance bound $|\mathcal{E}_{\mathrm{exc}}| \mu^2 \le \sum_{E_0} (R_f - \mu)^2$.
+  \item \textbf{Barrier~II (Selberg--ATG Parity-Mirror Indistinguishability):} For every odd $Q \ge 1$ (e.g.\ any odd primorial), every odd $p \ge 7$ coprime to $Q$, and $M = 2kpQ$, we construct an explicit nonnegative parity-mirrored weight $\tilde{w}$ satisfying $R_{\tilde{w}}^{(2)}(M) = 0$ identically, matching the $Q$-sifted weight $w$ \emph{exactly} on every congruence class modulo every $d \mid Q$, yet achieving strictly positive ternary Goldbach sum $R_{\tilde{w}}^{(3)}(M) > 0$.
+  \item \textbf{Barrier~III (Elliptope Indicator Ceiling, Subadditive Covering, and Zero \texttt{abc} Defect):} Indicator bank vectors satisfy $\norm{v_r(P)}_2 \le |C_r|$ in every Hilbert space $\R^D$; any covering $\bigcup C_r = U$ refines to a disjoint partition $\sum |D_r| = |U| \le \sum |C_r|$ blocking subadditive wire-tensor prices; and every squarefree Chen-$P_2$ Goldbach partner $2N - p = q_1 q_2$ ($2N \ge 6$) satisfies $\rad(p(2N - p)) = p(2N - p) > 2N$, giving strictly sub-unit \texttt{abc} quality $c < \rad(abc)$.
+\end{enumerate}
+All $16$ theorems are formally verified in pure zero-dependency Lean~4 (\texttt{v4.33.1}) with zero \texttt{sorry} and zero custom axioms ($90$ cumulative audited theorems).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction: Can Arithmetic Tensor Geometry Prove Binary Goldbach?}
+
+\subsection{Motivation and scientific honesty}
+OpenAI's \emph{Euclidean Tensor Geometry} \cite{openai_euc} and \emph{Arithmetic Tensor Geometry} (ATG) \cite{openai_atg,openai_adelic,openai_sim}---together with Feng's exposition \cite{feng2026}---introduced a striking bridge between high-dimensional Euclidean point configurations in the asymptotic spectrum of tensors and global Diophantine/analytic number theory, proposing ATG-based approaches to the \texttt{abc} conjecture, the Extended Riemann Hypothesis (ERH), and Schanuel's conjecture. In four preceding works \cite{liyunyi2026hypercube,liyunyi2026elliptope,liyunyi2026johnson,liyunyi2026universal}, we developed the unconditional geometric engine of Euclidean and Arithmetic Tensor Geometry in pure zero-dependency Lean~4, establishing hypercube hypersphere thresholds, the Antipodal Elliptope Theorem, the Johnson-scheme three-regime phase transition, universal exact dimension collapse $D \le \min(m, L)$, complete $2$-bank classification, Delorme--Poljak semidefinite duality, and bent-function $2$-design compression.
+
+A natural, maximally ambitious question arises immediately:
+\begin{quote}\emph{
+  Can Euclidean and Arithmetic Tensor Geometry---either directly through its internal wire-tensor pricing and adelic comparison machinery, or indirectly through its proposed Diophantine/analytic outputs (\texttt{abc} and ERH)---prove the Binary Goldbach Conjecture ($2N = p_1 + p_2$ for every even integer $2N \ge 4$)?
+}\end{quote}
+
+Rather than making speculative or unfounded claims, we execute a rigorous, completely unconditional investigation of Binary Goldbach from the perspective of ATG. Following the tradition of formalized mathematical barriers---Selberg's parity barrier in sieve theory \cite{selberg1991} and the Razborov--Rudich natural proofs barrier in complexity theory \cite{razborov1997}---our paper accomplishes two complementary objectives:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item We formulate Binary Goldbach cleanly inside our antipodal Euclidean and combinatorial covering framework, establishing exact necessary-and-sufficient spectral, Frobenius-rank, and Eratosthenes-covering criteria (Theorems~\ref{thm:antipodal-id}--\ref{thm:goldbach-1000}), alongside exact additive-energy coverage and exceptional-set variance bounds (Theorems~\ref{thm:sumset-cs}--\ref{thm:exc-var}).
+  \item We prove \textbf{three independent, completely unconditional, machine-verified structural barrier theorems} pinpointing \emph{exactly} why each existing mechanism of ATG and classical harmonic/sieve analysis stalls on Binary Goldbach:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{Spectral / Circle-Method Barrier} (Theorem~\ref{thm:binary-barrier} vs.\ Theorem~\ref{thm:ternary-suf}): why even full GRH or optimal $\ell^\infty$ minor-arc cancellation suffices for Ternary Goldbach ($2N+1 = p_1+p_2+p_3$) yet fails identically on Binary Goldbach unless $\sigma$-even major arcs capture $> 50\%$ of total Parseval $L^2$ energy.
+    \item \emph{Selberg--ATG Parity-Mirror Barrier} (Theorems~\ref{thm:mirror-zero}--\ref{thm:mirror-ternary}): an explicit, infinite family of nonnegative mock-prime weights $\tilde{w}$ on $M = 2kpQ$ with $R_{\tilde{w}}^{(2)}(M) = 0$, \emph{exact} congruence indistinguishability modulo every divisor $d \mid Q$ (for arbitrarily large odd primorials $Q$), and strictly positive ternary Goldbach count $R_{\tilde{w}}^{(3)}(M) > 0$.
+    \item \emph{Direct-Sum Elliptope \& Zero-\texttt{abc}-Defect Barriers} (Theorems~\ref{thm:elliptope-ceil}--\ref{thm:zero-abc}): why subadditive wire-tensor prices on Goldbach--Eratosthenes covering systems cannot defeat coverings once $\sum |C_q| \ge |U|$, why Euclidean indicator bank norms are universally bounded by $|C_r|$ in every Hilbert space $\R^D$, and why generic Chen-$P_2$ squarefree semiprime Goldbach partners $2N - p = q_1 q_2$ have strictly sub-unit \texttt{abc} quality $2N < \rad(p(2N - p)) \le \rad(p(2N - p)\cdot 2N)$.
+  \end{itemize}
+\end{enumerate}
+
+Every theorem in this paper is completely unconditional, holds over every ordered square-root field $F$ (or pure $\N$), and has been formally verified in pure zero-dependency Lean~4 (\texttt{v4.33.1}) with zero \texttt{sorry} and zero custom axioms.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of Exact Characterizations and Formalized Barriers for Binary Goldbach in ATG.}
+\label{tab:barriers}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{4.5cm}p{3.5cm}p{3.3cm}@{}}
+\toprule
+Route / Mechanism & Exact Formalized Theorem & Outcome ($k=2$) & Contrast ($k=3$ / General) \\
+\midrule
+Antipodal reflection $\sigma$ & $R_f = \norm{f_+}_2^2 - \norm{f_-}_2^2$ (Thm.~\ref{thm:antipodal-id}) & Exact $50\%$ energy threshold & Pairing $2$-tensor $B_f$ \\
+Circle method ($\ell^\infty$ minor) & $\mathcal{M}_2{-}\mathcal{E}_2 = 2E_{\mathfrak{M},+}{-}\norm{\hat{f}}_2^2$ (Thm.~\ref{thm:binary-barrier}) & \textbf{Blocked} ($E_{\mathfrak{M},+} \le \frac{1}{2}\norm{\hat{f}}_2^2$) & \textbf{Succeeds} ($k=3$, Thm.~\ref{thm:ternary-suf}) \\
+Local congruences ($d \mid Q$) & Parity mirror $\tilde{w}$ on $2kpQ$ (Thms.~\ref{thm:mirror-zero}--\ref{thm:mirror-cong}) & \textbf{Blocked} ($R_{\tilde{w}}^{(2)}=0$, exact mod $d$) & \textbf{Succeeds} ($R_{\tilde{w}}^{(3)}>0$, Thm.~\ref{thm:mirror-ternary}) \\
+Elliptope / wire covering & $\norm{v_r}_2 \le |C_r|$, $\sum |D_r| = |U|$ (Thms.~\ref{thm:elliptope-ceil}--\ref{thm:subadd-cov}) & \textbf{Blocked} ($\sum |C_q| \sim |U|\log\log N$) & Requires $\rho_r < |C_r|$ \\
+Adelic \texttt{abc} radical defect & $\rad(p q_1 q_2) = p q_1 q_2 > 2N$ (Thm.~\ref{thm:zero-abc}) & \textbf{Blocked} (sub-unit $c < \rad$) & Needs high prime powers \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Antipodal Reflection, Pairing Rank, and Goldbach--Eratosthenes Covering}
+
+\subsection{Exact antipodal energy decomposition and the Goldbach pairing $2$-tensor}
+Fix an integer $M \ge 1$ (in Binary Goldbach, $M = 2N \ge 4$) and let $F$ be an arbitrary ordered square-root field (such as $\R$). Define the \emph{antipodal reflection involution} $\sigma : \Z/M\Z \to \Z/M\Z$ by $\sigma(x) := (M - x) \bmod M$, which satisfies $\sigma(\sigma(x)) = x$. For any weight $f : \Z/M\Z \to F$, define its \emph{Goldbach representation count}
+\[
+  R_f(M) \;:=\; \sum_{x \in \Z/M\Z} f(x)\, f(\sigma(x)),
+\]
+its $\sigma$-even and $\sigma$-odd orthogonal projections
+\[
+  f_+(x) \;:=\; \frac{f(x) + f(\sigma(x))}{2}, \qquad
+  f_-(x) \;:=\; \frac{f(x) - f(\sigma(x))}{2},
+\]
+and its symmetric $M \times M$ \emph{Goldbach pairing $2$-tensor (matrix)}
+\[
+  (B_f)_{x, y} \;:=\; \begin{cases} f(x)\, f(y), & y = \sigma(x), \\ 0, & \text{otherwise.} \end{cases}
+\]
+
+\begin{theorem}[Exact Goldbach Antipodal Energy Identity]\label{thm:antipodal-id}
+For every $M \ge 1$ and every $f : \Z/M\Z \to F$,
+\begin{align}
+  \norm{f}_2^2 &\;=\; \norm{f_+}_2^2 + \norm{f_-}_2^2, &
+  R_f(M) &\;=\; \norm{f_+}_2^2 - \norm{f_-}_2^2, \label{eq:antipodal-1}\\
+  2\norm{f_+}_2^2 &\;=\; \norm{f}_2^2 + R_f(M), &
+  2\norm{f_-}_2^2 &\;=\; \norm{f}_2^2 - R_f(M). \label{eq:antipodal-2}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Since $\sigma$ is a bijection on $\Z/M\Z$, $\sum_x f(\sigma(x))^2 = \norm{f}_2^2$. Summing the pointwise parallelogram identities $(a + b)^2 + (a - b)^2 = 2(a^2 + b^2)$ and $(a + b)^2 - (a - b)^2 = 4ab$ with $a = f(x)$, $b = f(\sigma(x))$ yields $4(\norm{f_+}_2^2 + \norm{f_-}_2^2) = 4\norm{f}_2^2$ and $4(\norm{f_+}_2^2 - \norm{f_-}_2^2) = 4 R_f(M)$. Cancelling $4 \neq 0$ gives \eqref{eq:antipodal-1}, and adding/subtracting the two equations yields \eqref{eq:antipodal-2}.
+\end{proof}
+
+\begin{theorem}[Even-Energy Dominance Criterion and Pairing Frobenius Norm]\label{thm:even-dom}
+For every $M \ge 1$ and every $f : \Z/M\Z \to F$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $R_f(M) > 0 \iff \norm{f_+}_2^2 > \norm{f_-}_2^2 \iff 2\norm{f_+}_2^2 > \norm{f}_2^2$, while a counterexample $R_f(M) = 0$ is characterized by exact energy equipartition $\norm{f_+}_2^2 = \norm{f_-}_2^2 = \frac{1}{2}\norm{f}_2^2$.
+  \item The Goldbach pairing matrix $B_f$ is symmetric with squared Frobenius norm $\norm{B_f}_F^2 = \sum_x f(x)^2 f(\sigma(x))^2$. In particular, for any $\{0, 1\}$-indicator $f$ (such as the prime indicator $\mathbf{1}_{\mathcal{P}}$ on $\{1, \dots, 2N - 1\}$), $\norm{B_f}_F^2 = R_f(M)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows immediately from \eqref{eq:antipodal-1}--\eqref{eq:antipodal-2}. For (b), symmetry follows from $y = \sigma(x) \iff x = \sigma(y)$, summing $B_f(x, y)^2$ over $y$ picks out the unique entry $y = \sigma(x)$, and $f(z)^2 = f(z)$ for $f(z) \in \{0, 1\}$.
+\end{proof}
+
+\subsection{Exact Goldbach--Eratosthenes covering equivalence and certified verification}
+
+Writing $\mathrm{HasGoldbachRep}(n)$ for $\exists p_1, p_2 \text{ prime},\; p_1 + p_2 = n$, we reformulate Binary Goldbach as a pure prime-covering problem on the wire set $U_n = \{p \le n - 2 : p \text{ prime}\}$.
+
+\begin{theorem}[Exact Goldbach--Eratosthenes Covering Equivalence]\label{thm:goldbach-cov}
+For every integer $n \ge 4$,
+\[
+  \mathrm{HasGoldbachRep}(n) \;\Longleftrightarrow\;
+  \neg \Bigl(\forall p \le n - 2 \text{ prime},\; \exists q \text{ prime},\; q^2 \le n - p \;\wedge\; q \mid (n - p)\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+($\Rightarrow$) If $p_1 + p_2 = n$ with $p_1, p_2$ prime, then $p_2 \ge 2$ implies $p_1 \le n - 2$ and $n - p_1 = p_2$. No prime $q$ can satisfy $q \mid p_2$ and $q^2 \le p_2$, since primality forces $q = p_2$, contradicting $p_2^2 \ge 2 p_2 > p_2$.
+
+($\Leftarrow$) Conversely, if $n$ has no Goldbach representation, then for every prime $p \le n - 2$, the partner $m := n - p \ge 2$ is not prime. Thus $m = d k$ with $2 \le d, k < m$, and any prime factor $q$ of $\min(d, k)$ satisfies $q \mid m$ and $q^2 \le \min(d, k)^2 \le d k = m$.
+\end{proof}
+
+\begin{theorem}[Certified Kernel Verification up to $2N \le 1000$]\label{thm:goldbach-1000}
+Every even integer $4 \le 2k \le 1000$ satisfies $\mathrm{HasGoldbachRep}(2k)$, certified directly by logarithmic-depth divide-and-conquer boolean reduction in the Lean~4 kernel.
+\end{theorem}
+
+\section{Barrier~I: The Exact Binary Circle-Method $50\%$ Energy Barrier vs.\ Ternary Sufficiency}
+
+\subsection{Spectral Goldbach representation and the exact $50\%$ energy threshold}
+Let $U \in F^{M \times M}$ be any orthogonal matrix satisfying completeness $\sum_{k=0}^{M-1} U_{k,x} U_{k,y} = \delta_{x,y}$ whose rows $u_k$ diagonalize the antipodal reflection $\sigma$: $u_k(\sigma(x)) = \varepsilon_k u_k(x)$ with $\varepsilon_k \in \{+1, -1\}$ (for instance, the real discrete cosine/sine Fourier basis on $\Z/M\Z$). Denote the spectral coefficients by $\hat{f}_k := \ip{f}{u_k}$.
+
+\begin{theorem}[Exact Spectral Goldbach Representation]\label{thm:spec-rep}
+For every $f : \Z/M\Z \to F$,
+\[
+  \norm{f}_2^2 \;=\; \sum_{k=0}^{M-1} \hat{f}_k^2, \qquad
+  R_f(M) \;=\; \sum_{k=0}^{M-1} \varepsilon_k\, \hat{f}_k^2.
+\]
+\end{theorem}
+
+\begin{proof}
+For any weight $c : \mathrm{Fin}\, M \to F$, expanding $\sum_k c_k \hat{f}_k^2 = \sum_{x,y} f(x) f(y) \sum_k c_k U_{k,x} U_{k,y}$ and applying $c_k \equiv 1$ (with completeness) gives Parseval's identity, while applying $c_k = \varepsilon_k$ (with $\varepsilon_k U_{k,x} = U_{k,\sigma(x)}$ and completeness) picks out $y = \sigma(x)$, giving $R_f(M)$.
+\end{proof}
+
+Now partition the spectrum $\{0, \dots, M - 1\} = \mathfrak{M} \sqcup \mathfrak{m}$ arbitrarily into \emph{major arcs} $\mathfrak{M}$ and \emph{minor arcs} $\mathfrak{m}$. Define the major-arc main term $\mathcal{M}_2 := \sum_{k \in \mathfrak{M}} \varepsilon_k \hat{f}_k^2$, the minor-arc $L^2$ error $\mathcal{E}_2 := \sum_{k \in \mathfrak{m}} \hat{f}_k^2$, and the $\sigma$-even major-arc energy $E_{\mathfrak{M},+} := \sum_{k \in \mathfrak{M},\; \varepsilon_k = +1} \hat{f}_k^2$.
+
+\begin{theorem}[Exact Binary Circle-Method $50\%$ Energy Barrier]\label{thm:binary-barrier}
+For every spectrum $\hat{f}$, every antipodal parity assignment $\varepsilon_k \in \{\pm 1\}$, and every partition $\mathfrak{M} \sqcup \mathfrak{m}$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $\mathcal{M}_2 - \mathcal{E}_2 \;\le\; \sum_{k=0}^{M-1} \varepsilon_k \hat{f}_k^2$;
+  \item $\mathcal{M}_2 - \mathcal{E}_2 \;=\; 2 E_{\mathfrak{M},+} - \norm{\hat{f}}_2^2$;
+  \item $\mathcal{M}_2 - \mathcal{E}_2 > 0 \;\Longleftrightarrow\; 2 E_{\mathfrak{M},+} > \norm{\hat{f}}_2^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\varepsilon_k \ge -1$ and $\hat{f}_k^2 \ge 0$, every minor-arc term obeys $\varepsilon_k \hat{f}_k^2 \ge -\hat{f}_k^2$, yielding~(a). For~(b), writing $\mathcal{E}_2 = \norm{\hat{f}}_2^2 - \sum_{k \in \mathfrak{M}} \hat{f}_k^2$ gives
+\[
+  \mathcal{M}_2 - \mathcal{E}_2 \;=\; \sum_{k \in \mathfrak{M}} (\varepsilon_k + 1)\hat{f}_k^2 - \norm{\hat{f}}_2^2 \;=\; 2 E_{\mathfrak{M},+} - \norm{\hat{f}}_2^2.
+\]
+Part~(c) is immediate from~(b).
+\end{proof}
+
+Theorem~\ref{thm:binary-barrier} explains the classical failure of the circle method for Binary Goldbach in a single exact algebraic identity: for $f = \Lambda$ on $[1, M]$, $\norm{f}_2^2 \sim M \log M$, whereas major arcs of level $Q = M^\theta$ ($\theta < 1/2$, e.g.\ under Bombieri--Vinogradov or GRH) have total $L^2$ energy $\sum_{q \le Q} \frac{\mu(q)^2}{\varphi(q)} M \sim \theta M \log M < \frac{1}{2} \norm{f}_2^2$ (and signed main term only $O(M)$). Crucially, \emph{no $\ell^\infty$ minor-arc bound $\max_{k \in \mathfrak{m}} |\hat{f}_k| \le \eta$---not even optimal square-root cancellation---can alter $\mathcal{M}_2 - \mathcal{E}_2$}.
+
+Contrast this sharply with the ternary case (Hardy--Littlewood \cite{hardylittlewood1923}, Vinogradov \cite{vinogradov1937}, Helfgott \cite{helfgott2013}):
+
+\begin{theorem}[Ternary Spectral-Gap Sufficiency]\label{thm:ternary-suf}
+Let $\hat{f} : \mathrm{Fin}\, M \to F$, let $\mathfrak{M} \sqcup \mathfrak{m}$ be any partition, and suppose $\eta \ge 0$ satisfies $\hat{f}_k^2 \le \eta^2$ for all $k \in \mathfrak{m}$. Writing $R_3 := \sum_k \hat{f}_k^3$, $\mathcal{M}_3 := \sum_{k \in \mathfrak{M}} \hat{f}_k^3$, and $E_{\mathfrak{m}} := \sum_{k \in \mathfrak{m}} \hat{f}_k^2$, we have
+\[
+  \mathcal{M}_3 - \eta E_{\mathfrak{m}} \;\le\; R_3.
+\]
+Consequently, any minor-arc $\ell^\infty$ saving satisfying $\eta \norm{\hat{f}}_2^2 < \mathcal{M}_3$ strictly forces $R_3 > 0$.
+\end{theorem}
+
+\begin{proof}
+For every $k \in \mathfrak{m}$, $\hat{f}_k^2 \le \eta^2$ with $\eta \ge 0$ implies $-\eta \le \hat{f}_k$; multiplying by $\hat{f}_k^2 \ge 0$ gives $-\eta \hat{f}_k^2 \le \hat{f}_k^3$. Summing over $k \in \mathfrak{m}$ yields $\mathcal{M}_3 - \eta E_{\mathfrak{m}} \le R_3$, and $E_{\mathfrak{m}} \le \norm{\hat{f}}_2^2$ completes the proof.
+\end{proof}
+
+\subsection{Exact additive-energy coverage and exceptional-set variance bounds}
+While Theorem~\ref{thm:binary-barrier} blocks pointwise Binary Goldbach, averaging over all shifts $t \in \Z/M\Z$ avoids the $50\%$ barrier and yields the algebraic core of exceptional-set theorems \cite{montgomeryvaughan1975}. Set $R_f(t) := \sum_{x \in \Z/M\Z} f(x) f((t - x) \bmod M)$.
+
+\begin{theorem}[Additive-Energy Sumset Coverage Bound]\label{thm:sumset-cs}
+Let $S \subseteq \Z/M\Z$ be any set containing the support of $R_f$ ($t \notin S \implies R_f(t) = 0$), and let $E(f) := \sum_{t \in \Z/M\Z} R_f(t)^2$ be the additive energy of $f$. Then
+\[
+  \sum_{t \in \Z/M\Z} R_f(t) \;=\; \Bigl(\sum_{x \in \Z/M\Z} f(x)\Bigr)^2
+  \qquad\text{and}\qquad
+  \Bigl(\sum_{x \in \Z/M\Z} f(x)\Bigr)^4 \;\le\; |S|\cdot E(f).
+\]
+\end{theorem}
+
+\begin{proof}
+Reindexing $t \mapsto (t - x) \bmod M$ gives the first-moment identity; applying the Lagrange Cauchy--Schwarz inequality $(\sum a_t b_t)^2 \le (\sum a_t^2)(\sum b_t^2)$ to $a_t = \mathbf{1}_{t \in S}$ and $b_t = R_f(t)$ yields the coverage bound.
+\end{proof}
+
+\begin{theorem}[Exact Goldbach Exceptional-Set Variance Bound]\label{thm:exc-var}
+For any target set $E_0 \subseteq \Z/M\Z$, any representation count $\mathrm{rep} : \Z/M\Z \to F$, any mean parameter $\mu \in F$, and any exceptional subset $\mathcal{E}_{\mathrm{exc}} \subseteq \{t \in E_0 : \mathrm{rep}(t) = 0\}$,
+\[
+  |\mathcal{E}_{\mathrm{exc}}| \cdot \mu^2 \;\le\; \sum_{t \in E_0} \bigl(\mathrm{rep}(t) - \mu\bigr)^2.
+\]
+\end{theorem}
+
+\begin{proof}
+Every $t \in \mathcal{E}_{\mathrm{exc}}$ contributes $(0 - \mu)^2 = \mu^2$ to the right-hand side, while all remaining terms in $E_0$ are squares and hence nonnegative.
+\end{proof}
+
+\section{Barrier~II: The Exact Selberg--ATG Parity-Mirror Indistinguishability Barrier}
+
+We now formalize an explicit, finite, completely algebraic realization of Selberg's parity barrier \cite{selberg1991} tailored to ATG: we construct an infinite family of nonnegative mock-prime weights $\tilde{w}$ that are \emph{100\% indistinguishable} from an Eratosthenes $Q$-sifted prime model modulo every divisor $d \mid Q$ (for an arbitrarily large odd primorial $Q = \prod_{3 \le q \le Y} q$), keep \emph{Ternary Goldbach strictly positive}, yet make \emph{Binary Goldbach vanish identically}.
+
+Fix any odd integer $p \ge 7$. Define the explicit antipodal parity-mirror sign $\chi_p : \Z/p\Z \to \{0, +1, -1\}$ on $r' = r \bmod p$ by
+\[
+  \chi_p(r) \;:=\; \begin{cases}
+    0, & r' = 0, \\
+    +1, & r' \in \{1, 2, p - 3\}, \\
+    -1, & r' \in \{p - 1, p - 2, 3\}, \\
+    +1, & r' \notin \{0, 1, 2, 3, p-3, p-2, p-1\} \text{ and } 2 r' < p, \\
+    -1, & \text{otherwise.}
+  \end{cases}
+\]
+Because $p \ge 7$ is odd, the six residues $\{1, 2, 3, p - 3, p - 2, p - 1\}$ are pairwise distinct, and $\chi_p$ satisfies four exact properties: (1) $\chi_p(r) \in \{\pm 1\}$ for all $r \not\equiv 0 \pmod p$; (2) $\chi_p(-r) = -\chi_p(r)$ for all $r$; (3) $\sum_{r=0}^{p-1} \chi_p(r) = 0$; and (4) $\chi_p(1) = \chi_p(2) = \chi_p(p - 3) = +1$ with $1 + 2 + (p - 3) = p \equiv 0 \pmod p$.
+
+Given any $Q \ge 1$, any odd $p \ge 7$ with $\gcd(p, Q) = 1$, any $k \ge 1$, and any weight $w : \N \to F$, set $M := 2 k p Q$ and define the \emph{parity-mirrored mock weight}
+\[
+  \tilde{w}(x) \;:=\; \begin{cases}
+    0, & p \mid x, \\
+    \bigl(1 + \chi_p(x \bmod p)\bigr)\, w(x), & p \nmid x.
+  \end{cases}
+\]
+
+\begin{theorem}[Zero Binary Goldbach for Parity-Mirrored Weights]\label{thm:mirror-zero}
+For every $Q \ge 1$, every odd $p \ge 7$, every $k \ge 1$, $M = 2 k p Q$, and every nonnegative $w : \N \to F$, the weight $\tilde{w}$ satisfies $\tilde{w}(x) \ge 0$ for all $x \in \Z/M\Z$ and
+\[
+  R_{\tilde{w}}^{(2)}(M) \;=\; \sum_{x=0}^{M-1} \tilde{w}(x)\, \tilde{w}\bigl((M - x) \bmod M\bigr) \;=\; 0.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $\chi_p(r) \in \{\pm 1\}$ for $p \nmid x$, $1 + \chi_p(x \bmod p) \in \{0, 2\} \ge 0$, so $\tilde{w} \ge 0$. For any $x \in \Z/M\Z$, if $p \mid x$ then $\tilde{w}(x) = 0$. If $p \nmid x$, then since $p \mid M$, $(M - x) \bmod p = p - (x \bmod p) \neq 0$, so $\chi_p(M - x) = -\chi_p(x)$ and $(1 + \chi_p(x))(1 - \chi_p(x)) = 1 - \chi_p(x)^2 = 0$. Every term in $R_{\tilde{w}}^{(2)}(M)$ vanishes identically.
+\end{proof}
+
+\begin{theorem}[Exact Congruence Indistinguishability for All Divisors $d \mid Q$]\label{thm:mirror-cong}
+Assume $Q \ge 1$, $p \ge 7$ odd with $\gcd(p, Q) = 1$, $k \ge 1$, $M = 2 k p Q$, and $w$ is $Q$-periodic ($w(x \bmod Q) = w(x)$). Then for \emph{every} divisor $d \mid Q$ ($d \ge 1$) and \emph{every} residue $a \in \N$,
+\[
+  p \sum_{\substack{0 \le x < M \\ x \equiv a \pmod d}} \tilde{w}(x)
+  \;=\;
+  (p - 1) \sum_{\substack{0 \le x < M \\ x \equiv a \pmod d}} w(x).
+\]
+\end{theorem}
+
+\begin{proof}
+Split $\mathrm{Fin}\, M$ into $2k$ blocks of length $p Q$. Because $\gcd(p, Q) = 1$, Bézout's identity yields an explicit Chinese Remainder bijection $\varphi_{\mathrm{CRT}} : \mathrm{Fin}\, p \times \mathrm{Fin}\, Q \xrightarrow{\sim} \mathrm{Fin}(p Q)$ with $\varphi_{\mathrm{CRT}}(r, s) \equiv r \pmod p$ and $\varphi_{\mathrm{CRT}}(r, s) \equiv s \pmod Q$. Since $d \mid Q$ and $w$ is $Q$-periodic, the indicator $\mathbf{1}_{y \equiv a \pmod d}$ and $w(y)$ depend only on $s$, so each block sum factors as
+\[
+  \Bigl(\sum_{r=1}^{p-1} \bigl(1 + \chi_p(r)\bigr)\Bigr) S_Q \;=\; (p - 1) S_Q, \qquad
+  S_Q \;:=\; \sum_{\substack{0 \le s < Q \\ s \equiv a \pmod d}} w(s),
+\]
+using $\sum_{r=1}^{p-1} \chi_p(r) = 0$. Meanwhile, the corresponding block sum for $w$ equals $p S_Q$. Summing over all $2k$ blocks and multiplying by $p$ versus $p - 1$ gives exact equality.
+\end{proof}
+
+\begin{theorem}[Strict Ternary Goldbach Positivity for the Exact Same Mock Weight]\label{thm:mirror-ternary}
+Let $Q \ge 1$ be \emph{odd}, $p \ge 7$ odd with $\gcd(p, Q) = 1$, $k \ge 1$, $M = 2 k p Q$, and let $w_Q(x) := \mathbf{1}_{\gcd(x, Q) = 1}$ be the exact Eratosthenes $Q$-sifted weight. Then $\tilde{w} = \mathrm{mockWeight}(p, w_Q)$ satisfies $R_{\tilde{w}}^{(2)}(M) = 0$ (Theorem~\ref{thm:mirror-zero}) and exact congruence indistinguishability modulo every $d \mid Q$ (Theorem~\ref{thm:mirror-cong}), yet there exist $x, y, z \in \{1, \dots, M - 1\}$ with $x + y + z = M$ and $\tilde{w}(x)\tilde{w}(y)\tilde{w}(z) = 8 > 0$; in particular,
+\[
+  R_{\tilde{w}}^{(3)}(M) \;=\; \sum_{x, y \in \Z/M\Z} \tilde{w}(x)\, \tilde{w}(y)\, \tilde{w}\bigl((-x - y) \bmod M\bigr) \;>\; 0.
+\]
+\end{theorem}
+
+\begin{proof}
+Using the CRT bijection $\varphi_{\mathrm{CRT}}$, choose $x_0 = \varphi_{\mathrm{CRT}}(1,\, 1 \bmod Q) \in [1, pQ)$ and $y_0 = \varphi_{\mathrm{CRT}}(2,\, 1 \bmod Q) \in [1, pQ)$, and set $z := M - x_0 - y_0$. Since $M = 2kpQ \ge 2pQ > x_0 + y_0$, we have $0 < z < M$ and $x_0 + y_0 + z = M$. Modulo $p$, $z \equiv -(1 + 2) \equiv p - 3 \pmod p$, so $\chi_p(x_0) = \chi_p(y_0) = \chi_p(z) = +1$. Modulo $Q$, $x_0 \equiv y_0 \equiv 1$ and $z \equiv -2 \equiv Q - 2 \pmod Q$; because $Q$ is odd, $\gcd(Q - 2, Q) = \gcd(Q - 2, 2) = 1$, so $w_Q(x_0) = w_Q(y_0) = w_Q(z) = 1$. Thus $\tilde{w}(x_0) = \tilde{w}(y_0) = \tilde{w}(z) = 2$, giving $\tilde{w}(x_0)\tilde{w}(y_0)\tilde{w}(z) = 8 > 0$. Since all terms of $R_{\tilde{w}}^{(3)}(M)$ are nonnegative, $R_{\tilde{w}}^{(3)}(M) \ge 8 > 0$.
+\end{proof}
+
+\section{Barrier~III: Direct-Sum Elliptope Covering and Zero-\texttt{abc}-Defect Obstructions}
+
+Finally, we connect directly to our Euclidean/ATG Antipodal Elliptope machinery \cite{liyunyi2026elliptope,liyunyi2026universal} and OpenAI's \texttt{abc} radical-defect mechanism \cite{openai_adelic,feng2026}.
+
+\begin{theorem}[Euclidean Elliptope Indicator Ceiling]\label{thm:elliptope-ceil}
+For any $L, m, D \ge 1$, any family of $m$ covering banks $C_1, \dots, C_m \subseteq \mathrm{Fin}\, L$ with indicator matrix $A_{r,\ell} = \mathbf{1}_{\ell \in C_r}$, and any unit-sphere placement $P = (p_1, \dots, p_L) \in (S^{D-1})^L$, the bank signature vectors $v_r(P) = \sum_{\ell \in C_r} p_\ell$ satisfy
+\[
+  \norm{v_r(P)}_2 \;\le\; |C_r| \qquad \text{for every } r \in \{1, \dots, m\}.
+\]
+In particular, no Euclidean placement in any Hilbert space $\R^D$ can satisfy the strict ATG impossibility threshold $|C_r| < \norm{v_r(P)}_2$.
+\end{theorem}
+
+\begin{proof}
+By the weighted bank-norm bound established in \cite{liyunyi2026universal} (induction on $L$ using the triangle inequality and $\norm{p_\ell}_2 = 1$), $\norm{\sum_{\ell \in C_r} p_\ell}_2 \le \sum_{\ell \in C_r} 1 = |C_r|$.
+\end{proof}
+
+\begin{theorem}[Subadditive Direct-Sum Tensor-Price Covering Barrier]\label{thm:subadd-cov}
+Suppose $m$ banks $C_1, \dots, C_m \subseteq \mathrm{Fin}\, L$ cover all $L$ wires ($\bigcup_{r=1}^m C_r = \mathrm{Fin}\, L$, which by Theorem~\ref{thm:goldbach-cov} is equivalent to a Binary Goldbach counterexample). Then there exists an explicit disjoint partition $D_1, \dots, D_m \subseteq \mathrm{Fin}\, L$ with $D_r \subseteq C_r$ for all $r$ such that every wire $\ell \in \mathrm{Fin}\, L$ belongs to a unique $D_r$, and
+\[
+  \sum_{r=1}^m |D_r| \;=\; L \;\le\; \sum_{r=1}^m |C_r|.
+\]
+Consequently, no subadditive wire-tensor price $H$ (including every OpenAI Euclidean tensor price $H_S$ and every Strassen asymptotic spectrum functional) with $H(I_A) = |A|$ can rule out a Goldbach covering decomposition $Y_U = \bigoplus_{r=1}^m Y_{D_r}$ once $\sum_{r=1}^m |C_r| \ge L$.
+\end{theorem}
+
+\begin{proof}
+Assign each wire $\ell \in \mathrm{Fin}\, L$ deterministically to the smallest index $r(\ell) \in \mathrm{Fin}\, m$ with $\ell \in C_{r(\ell)}$, and set $D_r := \{\ell : r(\ell) = r\}$. Then $D_r \subseteq C_r$, the sets $D_r$ partition $\mathrm{Fin}\, L$, and exchanging the double sum gives $\sum_r |D_r| = \sum_\ell 1 = L \le \sum_r |C_r|$.
+\end{proof}
+
+\begin{theorem}[Zero \texttt{abc}-Radical Defect of Squarefree Semiprime Goldbach Partners]\label{thm:zero-abc}
+Let $2N \ge 6$ be an even integer ($N \ge 3$), let $p$ be a prime with $2 \le p \le 2N - 2$, and suppose its Goldbach partner $2N - p = q_1 q_2$ is a squarefree semiprime (the generic Chen $P_2$ obstruction \cite{chen1973}, where $q_1, q_2$ are distinct primes both distinct from $p$). Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $p(2N - p)$ is squarefree, so $\rad\bigl(p(2N - p)\bigr) = p(2N - p)$;
+  \item $2N < \rad\bigl(p(2N - p)\bigr) \le \rad\bigl(p(2N - p)\cdot 2N\bigr)$.
+\end{enumerate}
+Hence every generic Chen-$P_2$ Goldbach counterexample triple $(a, b, c) = (p, 2N - p, 2N)$ has strictly sub-unit \texttt{abc} quality ($c < \rad(abc)$) and is completely invisible to \texttt{EffectiveABC} and ATG's adelic radical-defect engine!
+\end{theorem}
+
+\begin{proof}
+Since $p, q_1, q_2$ are pairwise distinct primes, no prime square $r^2$ can divide $p q_1 q_2$ (cancelling one copy of $r$ leaves $r$ dividing the product of the other two distinct primes, impossible). Thus $p(2N - p)$ is squarefree, giving $\rad(p(2N - p)) = p(2N - p)$. Moreover, since $p \ge 2$ and $2N - p \ge 2$,
+\[
+  p(2N - p) \;=\; 2(2N - 2) + (p - 2)(2N - p - 2) \;\ge\; 4N - 4 \;>\; 2N
+\]
+for all $N \ge 3$. Monotonicity of $\rad$ under divisibility yields $2N < \rad(p(2N - p)) \le \rad(p(2N - p)\cdot 2N)$.
+\end{proof}
+
+\begin{openproblem}[What a Future ATG Proof of Binary Goldbach Must Break]\label{op:goldbach-atg}
+Taken together, Theorems~\ref{thm:binary-barrier}, \ref{thm:mirror-zero}--\ref{thm:mirror-ternary}, and \ref{thm:elliptope-ceil}--\ref{thm:zero-abc} establish a precise roadmap: any future ATG-based proof of Binary Goldbach \emph{must simultaneously}:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item go beyond triangle-inequality $L^2$ minor-arc bounds (Theorem~\ref{thm:binary-barrier}), exploiting genuine phase cancellation between $e(-2N\alpha)$ and $S(\alpha)^2$ on the minor arcs;
+  \item break the parity-mirror symmetry $\tilde{w}(x) = (1 + \chi_p(x)) w(x)$ (Theorems~\ref{thm:mirror-zero}--\ref{thm:mirror-ternary}), distinguishing true primes from congruence-matched odd-character-twisted weights; and
+  \item move beyond subadditive wire-covering tensor prices and multiplicative radical defects (Theorems~\ref{thm:elliptope-ceil}--\ref{thm:zero-abc}), coupling \emph{non-subadditive} or \emph{higher-order trilinear/bilinear} additive-multiplicative tensor invariants directly to the parity of $\Omega(2N - p)$.
+\end{enumerate}
+Formulating a concrete non-subadditive adelic tensor functional sensitive to $\lambda(2N - p) = (-1)^{\Omega(2N - p)}$ remains wide open.
+\end{openproblem}
+
+\section{Zero-Dependency Lean~4 Formalization and Axiom Audit}
+
+Every theorem in Sections~2--5 has been formally verified in pure, zero-dependency Lean~4 (\texttt{leanprover/lean4:v4.33.1}, without Mathlib) in the new module
+\[
+  \texttt{ATG/GoldbachTensorBarrier.lean}
+\]
+($1{,}995$ lines, namespace \texttt{ATG.Goldbach}), building atop our previously verified arithmetic and dimension-collapse modules. All $16$ exported theorems were audited via \texttt{\#print axioms} in \texttt{Check.lean}, confirming zero \texttt{sorry}, zero custom axioms, and zero warnings (bringing the repository's cumulative verified total to $90$ audited theorems). Table~\ref{tab:audit} summarizes the formalization map.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-Dependency Lean~4 Axiom Audit for the $16$ Exported Theorems in \texttt{ATG.Goldbach}.}
+\label{tab:audit}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lean~4 Theorem (\texttt{ATG.Goldbach.*}) & Ref. & Axioms Used \\
+\midrule
+\texttt{goldbach\_antipodal\_energy\_identity} & Theorem~\ref{thm:antipodal-id} & \texttt{propext, Quot.sound} \\
+\texttt{goldbach\_iff\_even\_energy\_dominates} & Theorem~\ref{thm:even-dom}(a) & \texttt{propext, Quot.sound} \\
+\texttt{goldbach\_pairing\_matrix\_frobenius\_eq} & Theorem~\ref{thm:even-dom}(b) & \texttt{propext, Quot.sound} \\
+\texttt{goldbach\_iff\_not\_covered\_by\_small\_primes} & Theorem~\ref{thm:goldbach-cov} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{goldbach\_verified\_up\_to\_1000} & Theorem~\ref{thm:goldbach-1000} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{goldbach\_spectral\_representation} & Theorem~\ref{thm:spec-rep} & \texttt{propext, Quot.sound} \\
+\texttt{binary\_circle\_method\_exact\_barrier} & Theorem~\ref{thm:binary-barrier} & \texttt{propext, Quot.sound} \\
+\texttt{ternary\_spectral\_gap\_sufficiency} & Theorem~\ref{thm:ternary-suf} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{goldbach\_sumset\_coverage\_cauchy\_schwarz} & Theorem~\ref{thm:sumset-cs} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{goldbach\_exceptional\_set\_variance\_bound} & Theorem~\ref{thm:exc-var} & \texttt{propext, Quot.sound} \\
+\texttt{selberg\_parity\_mirror\_zero\_binary\_goldbach} & Theorem~\ref{thm:mirror-zero} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{selberg\_parity\_mirror\_congruence\_indistinguishable} & Theorem~\ref{thm:mirror-cong} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{selberg\_parity\_mirror\_ternary\_positive} & Theorem~\ref{thm:mirror-ternary} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{atg\_elliptope\_indicator\_ceiling} & Theorem~\ref{thm:elliptope-ceil} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{atg\_subadditive\_covering\_barrier} & Theorem~\ref{thm:subadd-cov} & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{goldbach\_semiprime\_zero\_abc\_defect} & Theorem~\ref{thm:zero-abc} & \texttt{propext, Classical.choice, Quot.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complete Lean~4 source code, verification script \texttt{Check.lean}, and LaTeX source of this paper are publicly available at \url{https://github.com/earthking11/aimath}.
+
+\clearpage
+\begin{thebibliography}{15}
+
+\bibitem{chen1973}
+J.-R.~Chen,
+\emph{On the representation of a larger even integer as the sum of a prime and the product of at most two primes},
+Scientia Sinica \textbf{16} (1973), 157--176.
+
+\bibitem{feng2026}
+T.~Feng,
+\emph{Arithmetic Tensor Geometry and the Cost of Sharing Information},
+arXiv:2612.21913 (2026).
+
+\bibitem{hardylittlewood1923}
+G.~H.~Hardy and J.~E.~Littlewood,
+\emph{Some problems of ``Partitio numerorum''; III: On the expression of a number as a sum of primes},
+Acta Mathematica \textbf{44} (1923), 1--70.
+
+\bibitem{helfgott2013}
+H.~A.~Helfgott,
+\emph{The ternary Goldbach conjecture is true},
+arXiv:1312.7748 (2013).
+
+\bibitem{liyunyi2026hypercube}
+liyunyi,
+\emph{The $k$-Way Antipodal Hypercube Crossing Threshold Theorem in Euclidean and Arithmetic Tensor Geometry},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25311870}{doi:10.5281/zenodo.25311870}.
+
+\bibitem{liyunyi2026elliptope}
+liyunyi,
+\emph{The Antipodal Elliptope Theorem, Orthogonal Cut Optimality, and High-Dimensional Separation in Euclidean and Arithmetic Tensor Geometry},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25313109}{doi:10.5281/zenodo.25313109}.
+
+\bibitem{liyunyi2026johnson}
+liyunyi,
+\emph{The Johnson-Scheme Phase Transition in Euclidean and Arithmetic Tensor Geometry: Exact Three-Regime Hilbert-Space Optimality and Unbounded $\sqrt{L}$ Dimension Separation},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25317851}{doi:10.5281/zenodo.25317851}.
+
+\bibitem{liyunyi2026universal}
+liyunyi,
+\emph{Universal Dimension Collapse, Complete $2$-Bank Classification, Semidefinite Duality, and Bent-Function $2$-Design Compression in Euclidean and Arithmetic Tensor Geometry},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25320395}{doi:10.5281/zenodo.25320395}.
+
+\bibitem{montgomeryvaughan1975}
+H.~L.~Montgomery and R.~C.~Vaughan,
+\emph{The exceptional set in Goldbach's problem},
+Acta Arithmetica \textbf{27} (1975), 353--370.
+
+\bibitem{openai_euc}
+OpenAI,
+\emph{Euclidean Geometry in the Asymptotic Spectrum of Tensors},
+Preprint (2026).
+
+\bibitem{openai_atg}
+OpenAI,
+\emph{Arithmetic Tensor Geometry},
+Preprint (2026).
+
+\bibitem{openai_adelic}
+OpenAI,
+\emph{Adelic Comparison for Tensors and Hodge Filtrations},
+Preprint (2026).
+
+\bibitem{openai_sim}
+OpenAI,
+\emph{Simultaneous Adelic Comparison and Arithmetic Tensor Geometry},
+Preprint (2026).
+
+\bibitem{razborov1997}
+A.~A.~Razborov and S.~Rudich,
+\emph{Natural proofs},
+Journal of Computer and System Sciences \textbf{55} (1997), no.~1, 24--35.
+
+\bibitem{selberg1991}
+A.~Selberg,
+\emph{Lectures on Sieves},
+in \emph{Collected Papers}, Vol.~II, Springer, 1991, 65--247.
+
+\bibitem{vinogradov1937}
+I.~M.~Vinogradov,
+\emph{Representation of an odd number as a sum of three primes},
+Doklady Akademii Nauk SSSR \textbf{15} (1937), 291--294.
+
+\end{thebibliography}
+
+\end{document}

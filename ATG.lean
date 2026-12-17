@@ -1,3 +1,4 @@
+import ATG.GoldbachTensorBarrier
 import ATG.DimensionCollapseAndDesigns
 import ATG.JohnsonPhaseTransition
 import ATG.ElliptopeCrossing

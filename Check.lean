@@ -11,7 +11,26 @@
 
 import ATG
 
-open ATG ATG.Hypercube ATG.Elliptope ATG.Johnson ATG.Universal
+open ATG ATG.Hypercube ATG.Elliptope ATG.Johnson ATG.Universal ATG.Goldbach
+
+-- 00. Original Research V: Binary Goldbach × ATG (Spectral Thresholds, Covering
+--     Equivalence & Three Formalized Structural Barriers)
+#print axioms goldbach_antipodal_energy_identity
+#print axioms goldbach_iff_even_energy_dominates
+#print axioms goldbach_pairing_matrix_frobenius_eq
+#print axioms goldbach_iff_not_covered_by_small_primes
+#print axioms goldbach_verified_up_to_1000
+#print axioms goldbach_spectral_representation
+#print axioms binary_circle_method_exact_barrier
+#print axioms ternary_spectral_gap_sufficiency
+#print axioms goldbach_sumset_coverage_cauchy_schwarz
+#print axioms goldbach_exceptional_set_variance_bound
+#print axioms selberg_parity_mirror_zero_binary_goldbach
+#print axioms selberg_parity_mirror_congruence_indistinguishable
+#print axioms selberg_parity_mirror_ternary_positive
+#print axioms atg_elliptope_indicator_ceiling
+#print axioms atg_subadditive_covering_barrier
+#print axioms goldbach_semiprime_zero_abc_defect
 
 -- 0. Original Research IV: Universal Dimension Collapse, 2-Bank Classification,
 --    Delorme–Poljak SDP Duality, Symmetric BIBDs, Fano Plane & Bent Functions

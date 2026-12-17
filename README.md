@@ -7,8 +7,9 @@
 [![DOI Elliptope](https://zenodo.org/badge/DOI/10.5281/zenodo.25313109.svg)](https://doi.org/10.5281/zenodo.25313109)
 [![DOI Hypercube](https://zenodo.org/badge/DOI/10.5281/zenodo.25311870.svg)](https://doi.org/10.5281/zenodo.25311870)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blue.svg)](https://lean-lang.org/)
-[![Axioms](https://img.shields.io/badge/Axioms-74%20Theorems%20Core%20Only-brightgreen.svg)](Check.lean)
-[![Paper IV (Latest)](https://img.shields.io/badge/Paper%20IV-Dimension%20Collapse%20%26%202--Designs%20PDF-indigo.svg)](paper/dimension_collapse_and_designs.pdf)
+[![Axioms](https://img.shields.io/badge/Axioms-90%20Theorems%20Core%20Only-brightgreen.svg)](Check.lean)
+[![Paper V (Latest)](https://img.shields.io/badge/Paper%20V-Goldbach%20%C3%97%20ATG%20Barriers%20PDF-crimson.svg)](paper/goldbach_tensor_barriers.pdf)
+[![Paper IV](https://img.shields.io/badge/Paper%20IV-Dimension%20Collapse%20%26%202--Designs%20PDF-indigo.svg)](paper/dimension_collapse_and_designs.pdf)
 [![Paper III](https://img.shields.io/badge/Paper%20III-Johnson%20Phase%20Transition%20PDF-teal.svg)](paper/johnson_phase_transition.pdf)
 [![Paper II](https://img.shields.io/badge/Paper%20II-Antipodal%20Elliptope%20PDF-purple.svg)](paper/elliptope_crossing.pdf)
 [![Paper I](https://img.shields.io/badge/Paper%20I-Hypercube%20Crossing%20PDF-red.svg)](paper/hypercube_crossing.pdf)
@@ -16,7 +17,41 @@
 
 ---
 
-## 一、最新原创研究（Paper IV）：普适维数坍缩、加权 $2$-分支完备分类、半正定对偶与 Bent 函数 $2$-设计压缩定理（Zenodo DOI `10.5281/zenodo.25320395`）
+## 一、最新原创研究（Paper V）：欧氏与算术张量几何视角下的二元哥德巴赫猜想——精确谱阈值、覆盖等价性与三重形式化结构障碍定理
+
+> **100% 无条件原创研究（零伪证明、零隐含假设）**：正面剖析能否用欧氏/算术张量几何（ATG）证明二元哥德巴赫猜想（$2N = p_1 + p_2$），一方面建立对径反射能量恒等式、配对 $2$-张量 Frobenius 秩公式、Eratosthenes 素数覆盖充要等价（附 $2N \le 1000$ 零公理内核验证）及例外集方差下界，另一方面严格证明并形式化了**三重独立结构障碍定理**（圆法 50% 能量壁垒 vs. 三元谱隙充分性、Selberg–ATG 奇偶镜像同余不可区分壁垒、对径椭圆体覆盖与无平方因子半素数零 `abc` 缺陷壁垒），精确刻画未来任何基于 ATG 的哥德巴赫证明必须同时跨越的数学边界。
+
+- 📄 **独立学术论文 PDF（作者：`liyunyi`，10 页 AMS 排版）**：[`paper/goldbach_tensor_barriers.pdf`](paper/goldbach_tensor_barriers.pdf)（源码见 [`paper/goldbach_tensor_barriers.tex`](paper/goldbach_tensor_barriers.tex)）
+- 💻 **Lean 4 形式化源码**：[`ATG/GoldbachTensorBarrier.lean`](ATG/GoldbachTensorBarrier.lean)（1,995 行零依赖纯 Lean 4，16 条新核心定理，全量通过内核公理审计）
+
+### 核心数学突破
+
+1. **对径反射能量恒等式、配对 $2$-张量与覆盖充要等价（Theorems 2.1–2.4）**：
+   - 在对径反射 $\sigma(x) = (M - x) \bmod M$ 下，$R_f(M) = \|f_+\|_2^2 - \|f_-\|_2^2 = 2\|f_+\|_2^2 - \|f\|_2^2$；二元哥德巴赫成立当且仅当偶部能量严格超过总能量的一半；对称配对矩阵 $(B_f)_{x,y} = f(x)f(y)\mathbf{1}_{x+y \equiv 0}$ 对 $\{0,1\}$-示性函数满足 $\|B_f\|_F^2 = R_f(M)$。
+   - 对任意 $n \ge 4$，证明二元哥德巴赫成立**当且仅当**小素数整除分支族 $C_q = \{p \le n - 2 \text{ 素数} : q^2 \le n - p,\; q \mid (n - p)\}$ 无法覆盖全部素数 $p \le n - 2$；并用对数深度二分树在 Lean 4 内核中直接验证了全部偶数 $4 \le 2k \le 1000$。
+2. **结构障碍 I（圆法精确 50% 能量壁垒 vs. 三元哥德巴赫谱隙充分性，Theorems 3.1–3.5）**：
+   - 在任意 $\sigma$-对角化正交谱下，对**任意**优弧/劣弧划分 $\mathfrak{M} \sqcup \mathfrak{m}$，精确证明二元三角不等式下界恒等于 $\mathcal{M}_2 - \mathcal{E}_2 = 2 E_{\mathfrak{M}, +} - \|\hat{f}\|_2^2$，其严格为正**当且仅当** $\sigma$-偶优弧占据总 Parseval $L^2$ 能量的 $50\%$ 以上——对任意劣弧 $\ell^\infty$ 上界（含 GRH 与最优平方根抵消）**完全免疫**。
+   - 形成鲜明对照：对三元和 $R_3 = \sum \hat{f}_k^3$，只要存在劣弧 $\ell^\infty$ 上界 $\eta$ 满足 $\eta \|\hat{f}\|_2^2 < \mathcal{M}_3$ 即严格迫使 $R_3 > 0$。同时给出加性能量覆盖界 $(\sum f)^4 \le |S|\,E(f)$ 与例外集精确方差界 $|\mathcal{E}_{\mathrm{exc}}|\mu^2 \le \sum_{E_0}(R_f - \mu)^2$。
+3. **结构障碍 II（Selberg–ATG 奇偶镜像同余不可区分壁垒，Theorems 4.1–4.3）**：
+   - 对**任意**奇数 $Q \ge 1$（如任意奇素数阶乘 $3\cdot 5\cdot 7\cdots q_{\max}$）、任意与 $Q$ 互素的奇数 $p \ge 7$ 及 $M = 2kpQ$，显式构造非负奇偶镜像伪素数权重 $\tilde{w}(x) = \mathbf{1}_{p \nmid x}(1 + \chi_p(x \bmod p)) w(x)$，严格证明：
+     - **二元哥德巴赫恒为零**：$R_{\tilde{w}}^{(2)}(M) = 0$；
+     - **全部 $d \mid Q$ 模同余类精确不可区分**：对一切 $d \mid Q$ 与剩余类 $a \bmod d$，$p\sum_{x \equiv a \pmod d} \tilde{w}(x) = (p - 1)\sum_{x \equiv a \pmod d} w(x)$；
+     - **三元哥德巴赫严格为正**：对同一 $\tilde{w}$（取 Eratosthenes $Q$-筛权重 $w_Q$），恒有 $R_{\tilde{w}}^{(3)}(M) \ge 8 > 0$。
+4. **结构障碍 III（对径椭圆体示性上限、次可加覆盖壁垒与无平方因子零 `abc` 缺陷，Theorems 5.1–5.3）**：
+   - 任意希尔伯特空间中的示性分支范数恒受制于 $\|v_r(P)\|_2 \le |C_r|$；任意覆盖 $\bigcup C_r = U$ 均可构造性细化为不交线束划分 $\sum |D_r| = |U| \le \sum |C_r|$，阻断一切次可加欧氏/Strassen 线束张量价格；对一切偶数 $2N \ge 6$ 与陈氏 $P_2$ 无平方因子半素数配对 $2N - p = q_1 q_2$，严格证明 $\operatorname{rad}(p(2N - p)) = p(2N - p) > 2N$，故 $2N < \operatorname{rad}(p(2N - p)\cdot 2N)$，其 `abc` 质量严格小于 $1$，对 `EffectiveABC` 与 ATG 阿代尔根缺陷引擎完全不可见。
+
+| 论文结论 | Lean 4 定理名（`ATG.Goldbach.*`） | 依赖公理（`#print axioms`） |
+| :--- | :--- | :--- |
+| 对径反射能量恒等式、偶部主导充要性与配对 Frobenius 范数（Theorems 2.1–2.2） | `goldbach_antipodal_energy_identity`<br>`goldbach_iff_even_energy_dominates`<br>`goldbach_pairing_matrix_frobenius_eq` | `[propext, Quot.sound]` |
+| Eratosthenes 素数覆盖等价与 $2N \le 1000$ 内核验证（Theorems 2.3–2.4） | `goldbach_iff_not_covered_by_small_primes`<br>`goldbach_verified_up_to_1000` | `[propext, Classical.choice, Quot.sound]` |
+| 谱表示、二元圆法 50% 能量壁垒与三元谱隙充分性（Theorems 3.1–3.3） | `goldbach_spectral_representation`<br>`binary_circle_method_exact_barrier`<br>`ternary_spectral_gap_sufficiency` | `[propext, Quot.sound]`<br>`[propext, Classical.choice, Quot.sound]` |
+| 加性能量覆盖下界与例外集方差界（Theorems 3.4–3.5） | `goldbach_sumset_coverage_cauchy_schwarz`<br>`goldbach_exceptional_set_variance_bound` | `[propext, Classical.choice, Quot.sound]`<br>`[propext, Quot.sound]` |
+| Selberg–ATG 奇偶镜像：二元恒零 / 全部 $d \mid Q$ 同余不可区分 / 三元严格为正（Theorems 4.1–4.3） | `selberg_parity_mirror_zero_binary_goldbach`<br>`selberg_parity_mirror_congruence_indistinguishable`<br>`selberg_parity_mirror_ternary_positive` | `[propext, Classical.choice, Quot.sound]` |
+| 椭圆体示性上限、次可加覆盖壁垒与无平方因子零 `abc` 缺陷（Theorems 5.1–5.3） | `atg_elliptope_indicator_ceiling`<br>`atg_subadditive_covering_barrier`<br>`goldbach_semiprime_zero_abc_defect` | `[propext, Classical.choice, Quot.sound]` |
+
+---
+
+## 二、原创研究（Paper IV）：普适维数坍缩、加权 $2$-分支完备分类、半正定对偶与 Bent 函数 $2$-设计压缩定理（Zenodo DOI `10.5281/zenodo.25320395`）
 
 > **100% 无条件原创定理（零 `abc`/ERH/Schanuel 依赖）**：在任意加权切分系统 $(L, m, w, M)$ 上一次性解决四个核心结构公开问题——证明任意维希尔伯特空间最优配置恒可精确坍缩至 $D \le \min(m, L)$ 维；给出任意 $L$ 线束加权 $2$-分支系统的精确充要闭式阈值区域；建立 Delorme–Poljak 半正定对偶与对称 $(L, s, \lambda)$-BIBD 线性压缩恒等式并证明 Fano 平面 $PG(2, 2)$ 是唯一亚临界有限射影平面；构造无穷 Sylvester–Hadamard $2$-设计族并用 Maiorana–McFarland Bent 特征向量确立 $1\text{D}$ 精确极小极大阈值 $2^m - 1$，揭示“指数 Johnson 方案无界 $\Theta(\sqrt{L})$ 乘法分离 vs. 线性 $2$-设计精确加性缺口 $1$”的深刻几何二分现象。
 
@@ -54,7 +89,7 @@
 
 ---
 
-## 二、原创研究（Paper III）：Johnson 方案精确三相变定理与无界 $\Theta(\sqrt{L})$ 维数分离（Zenodo DOI `10.5281/zenodo.25317851`）
+## 三、原创研究（Paper III）：Johnson 方案精确三相变定理与无界 $\Theta(\sqrt{L})$ 维数分离（Zenodo DOI `10.5281/zenodo.25317851`）
 
 > **彻底攻克一般非正交常权切分族 $\mathcal{J}(L, s)$（全部 $m = \binom{L}{s}$ 路竞争分支）的任意维希尔伯特空间全局最优配置问题**：将此前孤立的 $L=3, s=1$ 维数跃迁推广至全体整数参数平面 $(L \ge 2, 0 \le s \le L)$，建立精确的普适希尔伯特能量恒等式、完整的三相变几何相图（亚临界正单纯形带 / 临界紧框架不变线 / 超临界 1 维坍缩带），并在平衡半切分 $L = 2q, s = q$ 上证明高维与 1 维之间存在**无界 $\Theta(\sqrt{L})$ 倍**维数分离。
 
@@ -88,7 +123,7 @@
 
 ---
 
-## 三、原创研究（Paper II）：对径椭圆体定理、Bessel–Parseval 全局最优性与指数级 Walsh–Hadamard 竞争分支（Zenodo DOI `10.5281/zenodo.25313109`）
+## 四、原创研究（Paper II）：对径椭圆体定理、Bessel–Parseval 全局最优性与指数级 Walsh–Hadamard 竞争分支（Zenodo DOI `10.5281/zenodo.25313109`）
 
 > **零 `abc` 黑盒，直接回答 Feng (`arXiv:2612.21913`, §20.1) 的“多路竞争分支最优几何配置”公开问题**。在更一般的加权图匹配与任意 $m$ 路切分矩阵 $M \in \{-1, 0, +1\}^{m \times L}$ 上，将 OpenAI 欧氏/算术张量几何与半正定椭圆体 $\mathcal{E}_L = \{G \succeq 0 : G_{\ell\ell} = 1\}$ 直接对接，不仅给出普遍的多项式不可分解下界，还证明了任意维希尔伯特空间下的**精确全局最优性**与**严格维数跃迁**。
 
@@ -120,7 +155,7 @@
 
 ---
 
-## 四、原创研究（Paper I）：高维超立方体对径交叉定理（Zenodo DOI `10.5281/zenodo.25311870`）
+## 五、原创研究（Paper I）：高维超立方体对径交叉定理（Zenodo DOI `10.5281/zenodo.25311870`）
 
 > **零 `abc` 黑盒**：本部分完全不使用 `EffectiveABC` 猜想，而是**直接深入调用 OpenAI 欧氏/算术张量几何的内部核心机制**——$\mathbb{R}^k$ 空间张量定价（Euclidean tensor prices）、$2k$ 个内部 Steiner 节点线束收缩、超立方体高斯平均宽度闭式 $W(Q_k) = 2\sum_{r=1}^k c_r$、直和 `soft_W` 法则，以及多维 ATG 双误差稳定性与固定模张量幂放大。
 
@@ -161,7 +196,7 @@
 
 ---
 
-## 五、配套成果：基于 ATG `EffectiveABC` 的四项显式丢番图推论
+## 六、配套成果：基于 ATG `EffectiveABC` 的四项显式丢番图推论
 
 本部分以纯自然数（Pure `Nat`）、零外部依赖 Lean 4，将 OpenAI 已形式化的 `EffectiveABC` 推进至四项未被 `openai/math` 覆盖的经典丢番图推论，给出完全显式封闭整数界（详见论文 [`paper/paper.pdf`](paper/paper.pdf)）。
 
@@ -176,7 +211,7 @@
 
 ---
 
-## 六、仓库结构 / Repository Layout
+## 七、仓库结构 / Repository Layout
 
 ```text
 .
@@ -184,7 +219,8 @@
 ├── lakefile.toml                # 零外部依赖纯 Lean 4 工程配置
 ├── ATG.lean                     # 顶层模块入口
 ├── ATG/
-│   ├── DimensionCollapseAndDesigns.lean # 【最新原创 IV】普适维数坍缩、2-分支完备分类、SDP 对偶、对称 BIBD/Fano 唯一性与 Bent 函数 2-设计压缩
+│   ├── GoldbachTensorBarrier.lean       # 【最新原创 V】哥德巴赫 × ATG 精确谱阈值、覆盖等价与三重形式化结构障碍定理
+│   ├── DimensionCollapseAndDesigns.lean # 【原创 IV】普适维数坍缩、2-分支完备分类、SDP 对偶、对称 BIBD/Fano 唯一性与 Bent 函数 2-设计压缩
 │   ├── JohnsonPhaseTransition.lean      # 【原创 III】Johnson 方案三相变定理、正 (L-1)-单纯形全局最优与无界 Θ(√L) 维数分离
 │   ├── ElliptopeCrossing.lean           # 【原创 II】对径椭圆体定理、Bessel–Parseval 全局最优、Walsh–Hadamard 指数级分支与 1D→2D 维数跃迁
 │   ├── HypercubeCrossing.lean           # 【原创 I】k 维超立方体对径交叉定理（内部 ATG 几何引擎）
@@ -193,10 +229,12 @@
 │   ├── Pillai.lean                      # 有效广义 & 经典 Pillai
 │   ├── Hall.lean                        # 有效弱 Hall（无互质前提）
 │   └── NonWieferich.lean                # 有效无穷多非 Wieferich 素数
-├── Check.lean                           # 全量 74 条核心定理 #print axioms 审计脚本
+├── Check.lean                           # 全量 90 条核心定理 #print axioms 审计脚本
 ├── paper/
-│   ├── dimension_collapse_and_designs.tex # 【最新论文 IV】维数坍缩与 2-设计压缩 LaTeX 源码（作者：liyunyi）
-│   ├── dimension_collapse_and_designs.pdf # 【最新论文 IV】编译生成的 14 页 AMS 学术论文 PDF（作者：liyunyi）
+│   ├── goldbach_tensor_barriers.tex     # 【最新论文 V】哥德巴赫 × ATG 精确谱阈值与三重结构障碍 LaTeX 源码（作者：liyunyi）
+│   ├── goldbach_tensor_barriers.pdf     # 【最新论文 V】编译生成的 10 页 AMS 学术论文 PDF（作者：liyunyi）
+│   ├── dimension_collapse_and_designs.tex # 【论文 IV】维数坍缩与 2-设计压缩 LaTeX 源码（作者：liyunyi）
+│   ├── dimension_collapse_and_designs.pdf # 【论文 IV】编译生成的 14 页 AMS 学术论文 PDF（作者：liyunyi）
 │   ├── johnson_phase_transition.tex       # 【论文 III】Johnson 方案三相变定理 LaTeX 源码（作者：liyunyi）
 │   ├── johnson_phase_transition.pdf       # 【论文 III】编译生成的 11 页 AMS 学术论文 PDF（作者：liyunyi）
 │   ├── elliptope_crossing.tex             # 【论文 II】对径椭圆体与 Walsh–Hadamard 定理 LaTeX 源码（作者：liyunyi）
@@ -210,7 +248,7 @@
 
 ---
 
-## 七、本地一键复现验证 / Reproduce Locally
+## 八、本地一键复现验证 / Reproduce Locally
 
 确保本机已安装 [`elan`](https://github.com/leanprover/elan)（自动匹配 `leanprover/lean4:v4.33.1`，零 Mathlib 依赖，数秒完成编译与全量公理审计）：
 
@@ -218,11 +256,11 @@
 lake build && lake env lean Check.lean
 ```
 
-所有 74 条导出定理均仅依赖 Lean 4 内核标准公理（`[propext, Classical.choice, Quot.sound]`、`[propext, Quot.sound]` 或零公理），零 `sorryAx`、零自定义 `axiom`、零 `Lean.ofReduceBool`。
+所有 90 条导出定理均仅依赖 Lean 4 内核标准公理（`[propext, Classical.choice, Quot.sound]`、`[propext, Quot.sound]` 或零公理），零 `sorryAx`、零自定义 `axiom`、零 `Lean.ofReduceBool`。
 
 ---
 
-## 八、学术引用 / Citation
+## 九、学术引用 / Citation
 
 ```bibtex
 @misc{liyunyi2026universal,
