@@ -11,7 +11,30 @@
 
 import ATG
 
-open ATG ATG.Hypercube ATG.Elliptope ATG.Johnson ATG.Universal ATG.Goldbach
+open ATG ATG.Hypercube ATG.Elliptope ATG.Johnson ATG.Universal ATG.Goldbach ATG.Sunflower
+
+-- 000. Original Research VI: Erdős Problem #20 (Sunflower Conjecture) — Sharp Euclidean
+--      Placement Geometry, Alternating Hexagon Optimum, Planar O(r^3 log r), Simplex-Prism,
+--      Signed-Code Sharpening, Ball-Separation Barrier & Anchor-Ladder Conservation Law
+#print axioms interval_three_group_exact_identity
+#print axioms interval_three_group_pair_sum_bound
+#print axioms universal_three_group_tradeoff_and_ceiling
+#print axioms universal_three_group_efficiency_ceiling
+#print axioms one_dim_sunflower_impossibility
+#print axioms three_translates_quarter_ceiling
+#print axioms centered_rectangle_exact_feasibility_and_ceiling
+#print axioms alternating_hexagon_exact_geometry
+#print axioms alternating_hexagon_surplus_and_gaps
+#print axioms alternating_hexagon_approaches_one_third
+#print axioms alternating_hexagon_global_efficiency_optimum
+#print axioms middle_half_optimal_margin
+#print axioms planar_r_petal_full_anchor_gaps
+#print axioms planar_r_petal_harmonic_cost_and_r3_log_bound
+#print axioms simplex_prism_minkowski_pair_gap
+#print axioms signed_code_wire_gap_and_optimal_T
+#print axioms ball_separation_quadratic_barrier
+#print axioms part2_anchor_ladder_conservation_law
+#print axioms sunflower_exponential_bound_from_hexagon
 
 -- 00. Original Research V: Binary Goldbach × ATG (Spectral Thresholds, Covering
 --     Equivalence & Three Formalized Structural Barriers)

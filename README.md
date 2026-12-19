@@ -7,8 +7,9 @@
 [![DOI Elliptope](https://zenodo.org/badge/DOI/10.5281/zenodo.25313109.svg)](https://doi.org/10.5281/zenodo.25313109)
 [![DOI Hypercube](https://zenodo.org/badge/DOI/10.5281/zenodo.25311870.svg)](https://doi.org/10.5281/zenodo.25311870)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blue.svg)](https://lean-lang.org/)
-[![Axioms](https://img.shields.io/badge/Axioms-90%20Theorems%20Core%20Only-brightgreen.svg)](Check.lean)
-[![Paper V (Latest)](https://img.shields.io/badge/Paper%20V-Goldbach%20%C3%97%20ATG%20Barriers%20PDF-crimson.svg)](paper/goldbach_tensor_barriers.pdf)
+[![Axioms](https://img.shields.io/badge/Axioms-109%20Theorems%20Core%20Only-brightgreen.svg)](Check.lean)
+[![Paper VI (Latest)](https://img.shields.io/badge/Paper%20VI-Sunflower%20Optimization%20PDF-gold.svg)](paper/sunflower_euclidean_optimization.pdf)
+[![Paper V](https://img.shields.io/badge/Paper%20V-Goldbach%20%C3%97%20ATG%20Barriers%20PDF-crimson.svg)](paper/goldbach_tensor_barriers.pdf)
 [![Paper IV](https://img.shields.io/badge/Paper%20IV-Dimension%20Collapse%20%26%202--Designs%20PDF-indigo.svg)](paper/dimension_collapse_and_designs.pdf)
 [![Paper III](https://img.shields.io/badge/Paper%20III-Johnson%20Phase%20Transition%20PDF-teal.svg)](paper/johnson_phase_transition.pdf)
 [![Paper II](https://img.shields.io/badge/Paper%20II-Antipodal%20Elliptope%20PDF-purple.svg)](paper/elliptope_crossing.pdf)
@@ -17,7 +18,40 @@
 
 ---
 
-## 一、最新原创研究（Paper V）：欧氏与算术张量几何视角下的二元哥德巴赫猜想——精确谱阈值、覆盖等价性与三重形式化结构障碍定理
+## 零、最新原创研究（Paper VI）：Erdős 问题 #20（向日葵猜想）的精确欧氏放置几何——交替正六边形最优点、平面 $O(r^3 \log r)$ 突破与 Part-II 锚点阶梯守恒律
+
+> **100% 无条件原创研究（零 `abc`/ERH/Schanuel 依赖）**：直接切入 OpenAI 2026 年 11 月 24 日发布的向日葵预印本（*An exponential bound for sunflowers*，解决固定花瓣版 Erdős #20），在 Part I（平面与高维初等构造）与 Part II（多花瓣多数投票递推）两个层面同时给出严格定量突破与普适极值刻画：构造无根号**交替正六边形**将 $r=3$ 核心余量 $\rho$ 从 OpenAI 的 $1/129$ 推高至极限 $1/3$（扩大 **43 倍**）、有理最优点 $b/a=7/5$ 使指数效率提高 **30.7 倍**（距全维普适天花板 $1/72$ 仅差 3 倍）；对任意 $r \ge 4$ 用全锚点梯形抵消与最优中半带 $[1/4, 3/4]$ 将平面界从 $O(r^5)$ 压降至 **$O(r^3 \log r)$**（高维单纯形棱柱达 $\rho = \Theta(1/\log r)$）；并证明 Part II 的半维 $\pm 1$ 符号码锐化、球分离二次投影壁垒与**多层锚点阶梯守恒律**，从结构上精确刻画通往仍未解决的强版线性底数猜想 $B_r = O(r)$ 的核心障碍。
+
+- 📄 **独立学术论文 PDF（作者：`liyunyi`，8 页 AMS 排版）**：[`paper/sunflower_euclidean_optimization.pdf`](paper/sunflower_euclidean_optimization.pdf)（源码见 [`paper/sunflower_euclidean_optimization.tex`](paper/sunflower_euclidean_optimization.tex)）
+- 💻 **Lean 4 形式化源码**：[`ATG/SunflowerOptimization.lean`](ATG/SunflowerOptimization.lean)（3,032 行零依赖纯 Lean 4，19 条新核心定理，全量通过内核公理审计）
+
+### 核心数学突破
+
+1. **全维普适 3-组平均宽度权衡、$1/72$ 效率上限与 1 维不可能定理（Theorems 2.1–2.2）**：
+   - 建立任意三闭区间的一维投影精确恒等式，经高斯方向积分推广至**任意维度 $\mathbb{R}^d$（$d \ge 1$）**：
+     $$\rho + \frac{g_{AB} + g_{BC} + g_{CA}}{2} \;\le\; \frac{1}{2}, \qquad \mathcal{E}(A,B,C) = \frac{\rho}{g_{AB}^{-1} + g_{BC}^{-1} + g_{CA}^{-1}} \;\le\; \frac{1}{72}.$$
+   - 严格证明 **1 维绝对不可能定理**（$d = 1$ 时非负间隙必迫使 $\rho \le 0$，证毕 $d \ge 2$ 严格必要）与**任意维度共同平移体四分之一上限**（$A=p_1+K, B=p_2+K, C=p_3+K \implies \rho < 1/4$）。
+2. **$r = 3$ 平面交替正六边形与 $b/a = 7/5$ 唯一全局有理最优点（Proposition 3.1 & Theorem 3.2）**：
+   - 先确立 OpenAI 居中矩形族的精确极限（$W < 4/3, \rho < 1/7$）；进而构造显式 6 顶点交替六边形 $(a,b,a,b,a,b)$，证明全部边长与三条远端长弦均精确等于 $a, b, a+b$（**零根号**），得 $\rho = \frac{b-a}{a+b} \to \frac{1}{3}$（**43 倍**于 OpenAI 的 $1/129$）、$g = \frac{2a-b}{3(a+b)}$，并由精确平方恒等式
+     $$\frac{1}{216} - \mathcal{E}(a, b) \;=\; \frac{(5b - 7a)^2}{216(a + b)^2} \;\ge\; 0$$
+     确立唯一全局效率最优点 $b/a = 7/5$（$\rho = 1/6,\; g = 1/12,\; \mathcal{E}^* = 1/216$，$\log_2|W| \le 216 C k$，指数较 OpenAI 缩减 **30.7 倍**）。
+3. **任意 $r \ge 4$ 平面渐近突破：$O(r^5) \to O(r^3 \log r)$ 与单纯形棱柱（Lemma 4.1, Theorem 4.2 & Remark 4.3）**：
+   - 证明中半带 $[1/4, 3/4]$ 唯一最大化 $2c(1-2c) \le 1/4$；将卫星对规则 $(Z_i, Z_j) \to A$ 改测全锚点端点 $T = \{(0,0), (0,1)\}$，使梯形半周长中的 $d_{ij}$ 精确抵消，取得 $\rho(r) = \frac{1}{40(r-3)+1} = \Theta(r^{-1})$ 与显式调和界 $\log_2|W| = O(k\,r^3 \log r)$（$r=100$ 时指数常数缩小 **1,967 倍**）；高维单纯形棱柱给出精确 Minkowski 间隙 $d - \frac{\sqrt{1+4t^2}-1}{2} > d - t^2$ 及 $\rho(r) = \Theta(1/\log r)$。
+4. **Part II 半维符号码锐化、球分离二次投影壁垒与锚点阶梯守恒律（Theorems 5.1–5.3）**：
+   - 用对径符号码 $v_i \in \{\pm 1\}^d$ 将 Lemma 9.1 维度减半、最优 $T = d$、间隙 $> 1$（$\mathrm{gap}/T$ 提升 $11.1\times$）；证明任意球分离配置的二次投影壁垒 $\frac{1}{2}\|x-y\|^2 + 2T\Delta - \Delta^2 \le 2T\langle x-y, w\rangle$ 与任意 $D$ 层锚点阶梯的精确守恒下界 $\frac{A_D}{\alpha_D} \ge \frac{A_0}{\alpha_0} + \frac{4 D^3 G_0}{(D+1)^2 W^2}$。
+
+| 论文结论 | Lean 4 定理名（`ATG.Sunflower.*`） | 依赖公理（`#print axioms`） |
+| :--- | :--- | :--- |
+| 1D 精确投影恒等式、全维 $\rho \le 1/2$ 与效率上限 $1/72$（Theorem 2.1） | `interval_three_group_exact_identity` / `_pair_sum_bound`<br>`universal_three_group_tradeoff_and_ceiling` / `_efficiency_ceiling` | `[propext, Classical.choice, Quot.sound]` |
+| 1 维不可能定理（$\rho \le 0$）与平移体上限 $\rho < 1/4$（Theorem 2.2） | `one_dim_sunflower_impossibility`<br>`three_translates_quarter_ceiling` | `[propext, Classical.choice, Quot.sound]` |
+| 居中矩形精确界 $W < 4/3, \rho < 1/7$（Proposition 3.1） | `centered_rectangle_exact_feasibility_and_ceiling` | `[propext, Classical.choice, Quot.sound]` |
+| 交替六边形精确几何、$\rho \to 1/3$、$b/a=7/5$ 全局最优与 3-花瓣界（Theorem 3.2） | `alternating_hexagon_exact_geometry` / `_surplus_and_gaps`<br>`_approaches_one_third` / `_global_efficiency_optimum`<br>`sunflower_exponential_bound_from_hexagon` | `[propext, Classical.choice, Quot.sound]` |
+| 最优中半带 $c=1/4$、全锚点 $r \ge 4$ 间隙、$O(r^3\log r)$ 界与棱柱间隙（§4） | `middle_half_optimal_margin` / `planar_r_petal_full_anchor_gaps`<br>`planar_r_petal_harmonic_cost_and_r3_log_bound`<br>`simplex_prism_minkowski_pair_gap` | `[propext, Classical.choice, Quot.sound]` |
+| Part II 半维符号码、球分离投影壁垒与多层锚点阶梯守恒律（§5） | `signed_code_wire_gap_and_optimal_T`<br>`ball_separation_quadratic_barrier`<br>`part2_anchor_ladder_conservation_law` | `[propext, Classical.choice, Quot.sound]` |
+
+---
+
+## 一、原创研究（Paper V）：欧氏与算术张量几何视角下的二元哥德巴赫猜想——精确谱阈值、覆盖等价性与三重形式化结构障碍定理
 
 > **100% 无条件原创研究（零伪证明、零隐含假设）**：正面剖析能否用欧氏/算术张量几何（ATG）证明二元哥德巴赫猜想（$2N = p_1 + p_2$），一方面建立对径反射能量恒等式、配对 $2$-张量 Frobenius 秩公式、Eratosthenes 素数覆盖充要等价（附 $2N \le 1000$ 零公理内核验证）及例外集方差下界，另一方面严格证明并形式化了**三重独立结构障碍定理**（圆法 50% 能量壁垒 vs. 三元谱隙充分性、Selberg–ATG 奇偶镜像同余不可区分壁垒、对径椭圆体覆盖与无平方因子半素数零 `abc` 缺陷壁垒），精确刻画未来任何基于 ATG 的哥德巴赫证明必须同时跨越的数学边界。
 
